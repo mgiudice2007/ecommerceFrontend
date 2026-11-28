@@ -39,7 +39,9 @@ clienteApi.interceptors.response.use(
     let datos = error.response?.data
     // Los pedidos de archivos (el PDF) reciben el error como Blob: adentro viene el JSON del backend
     if (datos instanceof Blob) {
-      datos = await datos.text().then(JSON.parse).catch(() => null)
+      const texto = await datos.text()
+      // Si el back no mandó un JSON (respuesta vacía), el mensaje sale del código de estado
+      datos = texto.startsWith('{') ? JSON.parse(texto) : null
     }
     const mensaje = error.response
       ? mensajeDeError(datos, error.response.status)
