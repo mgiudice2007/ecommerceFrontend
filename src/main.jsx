@@ -1,4 +1,3 @@
-import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.jsx'
@@ -7,14 +6,13 @@ import { Provider } from 'react-redux'
 import { PersistGate } from 'redux-persist/integration/react'
 import { persistor, store } from './redux/store'
 
-// PersistGate espera a recuperar la sesión guardada antes de dibujar la app: así un F5 no manda al login
+// PersistGate espera a recuperar la sesión guardada antes de dibujar la app: así un F5 no manda al login.
+// Sin StrictMode: en desarrollo monta todo dos veces y cada pedido aparecería duplicado en Redux DevTools
 createRoot(document.getElementById('root')).render(
   <Provider store={store}>
     <PersistGate loading={null} persistor={persistor}>
       <BrowserRouter>
-        <StrictMode>
-          <App />
-        </StrictMode>
+        <App />
       </BrowserRouter>
     </PersistGate>
   </Provider>,
