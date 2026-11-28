@@ -10,19 +10,13 @@ import EstadoVacio from '../../components/comunes/EstadoVacio'
 import GrillaNumeros from '../../components/comunes/GrillaNumeros'
 import Mensaje from '../../components/comunes/Mensaje'
 import Paginador from '../../components/comunes/Paginador'
-import { avisar } from '../../redux/avisosSlice'
-import {
-  cambiarEstadoVuelo,
-  fetchResumenPanel,
-  fetchVuelosPanel,
-  limpiarMensaje,
-} from '../../redux/vuelosSlice'
+import { cambiarEstadoVuelo, fetchResumenPanel, fetchVuelosPanel } from '../../redux/vuelosSlice'
 import { textoEstado } from '../../utils/vuelos'
 import './Panel.css'
 
 function PanelVuelos() {
   const dispatch = useDispatch()
-  const { vuelosPanel, resumenPanel: resumen, mensaje, loading, error } = useSelector((state) => state.vuelos)
+  const { vuelosPanel, resumenPanel: resumen, loading, error } = useSelector((state) => state.vuelos)
 
   const [busqueda, setBusqueda] = useState('')
   const [pagina, setPagina] = useState(0)
@@ -36,21 +30,27 @@ function PanelVuelos() {
   const vuelos = esDeEstaPagina ? (vuelosPanel.datos?.content ?? []) : []
   const totalPaginas = esDeEstaPagina ? (vuelosPanel.datos?.totalPages ?? 0) : 0
 
-  useEffect(() => {
-    dispatch(fetchResumenPanel())
-  }, [dispatch])
+  const paginaCargada = esDeEstaPagina && vuelosPanel.datos !== null
 
+  // El resumen y cada página se piden una sola vez: volver al panel no los pide de nuevo. Editar, pausar o eliminar
+  // un vuelo y cambiar sus clases actualizan la fila y los totales con la respuesta del back
   useEffect(() => {
-    dispatch(fetchVuelosPanel({ pagina, texto }))
-  }, [pagina, texto, dispatch])
-
-  // El backend responde con un mensaje al cambiar el estado de un vuelo: se muestra como aviso y se limpia del store
-  useEffect(() => {
-    if (mensaje) {
-      dispatch(avisar(mensaje))
-      dispatch(limpiarMensaje())
+    if (!resumen) {
+      dispatch(fetchResumenPanel())
     }
-  }, [mensaje, dispatch])
+  }, [resumen, dispatch])
+
+  useEffect(() => {
+    if (!paginaCargada) {
+      dispatch(fetchVuelosPanel({ pagina, texto }))
+    }
+  }, [paginaCargada, pagina, texto, dispatch])
+
+  // Las ventas las hacen los compradores en cualquier momento: el admin trae los números nuevos cuando quiere
+  const actualizar = () => {
+    dispatch(fetchResumenPanel())
+    dispatch(fetchVuelosPanel({ pagina, texto }))
+  }
 
   const cambiarEstado = (vuelo, estado) => dispatch(cambiarEstadoVuelo({ id: vuelo.id, estado }))
 
@@ -67,6 +67,9 @@ function PanelVuelos() {
         subtitulo="Publicá vuelos y manejá su estado, asientos, promociones y fotos."
         acciones={
           <>
+            <button type="button" className="boton boton-contorno" onClick={actualizar} disabled={loading}>
+              ↻ Actualizar ventas
+            </button>
             <Link to="/panel/embarque" className="boton boton-contorno">
               Validar embarque
             </Link>

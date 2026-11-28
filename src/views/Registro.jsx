@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
-import { Link, useNavigate } from 'react-router-dom'
-import { login, registrarUsuario, reiniciarError, reiniciarRegistrado } from '../redux/usuarioSlice'
+import { Link, Navigate } from 'react-router-dom'
+import { registrarUsuario, reiniciarError, reiniciarRegistrado } from '../redux/usuarioSlice'
 import { REGLA_NOMBRE, REGLA_USUARIO } from '../utils/validaciones'
 import './Auth.css'
 import Etiqueta from '../components/comunes/Etiqueta'
@@ -17,7 +17,6 @@ const FORM_VACIO = {
 }
 
 function Registro() {
-  const navigate = useNavigate()
   const dispatch = useDispatch()
   const { registrado, sesion, guardando: cargando, error: errorDelBackend } = useSelector((state) => state.usuario)
 
@@ -28,25 +27,21 @@ function Registro() {
 
   useEffect(() => {
     dispatch(reiniciarError())
+    dispatch(reiniciarRegistrado())
   }, [dispatch])
-
-  // Cuando el backend confirma el registro, se inicia sesión con los mismos datos
-  useEffect(() => {
-    if (registrado) {
-      dispatch(reiniciarRegistrado())
-      dispatch(login({ username: formData.username.trim(), password: formData.password }))
-    }
-  }, [registrado, formData, dispatch])
-
-  // Cuando el backend confirma el login, se va al inicio
-  useEffect(() => {
-    if (sesion) {
-      navigate('/', { replace: true })
-    }
-  }, [sesion, navigate])
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value })
+  }
+
+  // Con sesión iniciada no hay nada que registrar
+  if (sesion) {
+    return <Navigate to="/" replace />
+  }
+
+  // Cuando el back confirma el registro, se va al login con el usuario ya escrito
+  if (registrado) {
+    return <Navigate to="/login" state={{ registrado: formData.username.trim() }} replace />
   }
 
   const handleSubmit = (e) => {

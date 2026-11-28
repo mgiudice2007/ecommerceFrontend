@@ -8,14 +8,13 @@ import Mensaje from '../../components/comunes/Mensaje'
 import SinDatos from '../../components/comunes/SinDatos'
 import FiltrosUsuarios from '../../components/usuarios/FiltrosUsuarios'
 import TablaUsuarios from '../../components/usuarios/TablaUsuarios'
-import { avisar } from '../../redux/avisosSlice'
-import { cambiarRol, fetchUsuarios, limpiarMensaje } from '../../redux/usuarioSlice'
+import { cambiarRol, fetchUsuarios } from '../../redux/usuarioSlice'
 import { ROLES } from '../../utils/roles'
 import './Panel.css'
 
 function Usuarios() {
   const dispatch = useDispatch()
-  const { sesion, usuarios, mensaje, guardando, error } = useSelector((state) => state.usuario)
+  const { sesion, usuarios, guardando, error } = useSelector((state) => state.usuario)
 
   // Roles elegidos que todavía no se guardaron, qué cuenta se está guardando y los filtros: solo importan a esta pantalla
   const [cambios, setCambios] = useState({})
@@ -23,17 +22,11 @@ function Usuarios() {
   const [busqueda, setBusqueda] = useState('')
   const [filtroRol, setFiltroRol] = useState('')
 
+  // Se pide al entrar: los compradores se registran solos en cualquier momento y el admin tiene que verlos.
+  // Cambiar un rol no vuelve a pedir la lista: el slice reemplaza a ese usuario con la respuesta del back
   useEffect(() => {
     dispatch(fetchUsuarios())
   }, [dispatch])
-
-  // Cuando el backend confirma el cambio de rol, su aviso sale como mensaje flotante
-  useEffect(() => {
-    if (mensaje) {
-      dispatch(avisar(mensaje))
-      dispatch(limpiarMensaje())
-    }
-  }, [mensaje, dispatch])
 
   // Una elección que ya coincide con el rol guardado deja de ser un cambio pendiente
   const pendientes = Object.fromEntries(

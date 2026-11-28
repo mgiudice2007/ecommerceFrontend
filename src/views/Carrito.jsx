@@ -9,7 +9,7 @@ import Cargando from '../components/comunes/Cargando'
 import Mensaje from '../components/comunes/Mensaje'
 import PasosCompra from '../components/pago/PasosCompra'
 import { usePortadas } from '../hooks/usePortadas'
-import { cambiarCantidad, eliminarItem, fetchCarrito, fetchVuelosDelCarrito } from '../redux/carritoSlice'
+import { cambiarCantidad, eliminarItem, fetchVuelosDelCarrito } from '../redux/carritoSlice'
 import { fetchVuelosDestacados } from '../redux/vuelosSlice'
 import { calcularMillas, textoCantidadPasajes, vuelosSinAdulto } from '../utils/carrito'
 import { ofertasDe } from '../utils/destinos'
@@ -28,10 +28,8 @@ function Carrito() {
     ...sugeridos.map((vuelo) => vuelo.id),
   ])
 
-  useEffect(() => {
-    dispatch(fetchCarrito())
-  }, [dispatch])
-
+  // El carrito lo pide App al iniciar sesión y cada cambio (agregar, sumar, eliminar, pagar) lo reemplaza con la
+  // respuesta del back: acá solo se lee del store
   useEffect(() => {
     if (carritoVacio && vuelosDestacados.length === 0) {
       dispatch(fetchVuelosDestacados())

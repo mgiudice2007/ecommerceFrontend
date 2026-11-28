@@ -1,7 +1,7 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit'
-import { nombreDeRol } from '../utils/roles'
 import { leerToken } from '../utils/token'
 import { clienteApi } from './conexion'
+import { cancelarOrden, confirmarCompra } from './ordenesSlice'
 
 // Sesión y usuarios van juntos: quién está logueado, su perfil y la administración de cuentas
 export const login = createAsyncThunk('usuario/login', async (credenciales) => {
@@ -56,7 +56,6 @@ const initialState = {
   administradoresCreados: 0,
   // Verdadero cuando la sesión se cerró porque venció el token: el login muestra el aviso
   sesionVencida: false,
-  mensaje: null,
   loading: false,
   guardando: false,
   error: null,
@@ -66,9 +65,6 @@ const usuarioSlice = createSlice({
   name: 'usuario',
   initialState,
   reducers: {
-    limpiarMensaje: (state) => {
-      state.mensaje = null
-    },
     reiniciarError: (state) => {
       state.error = null
     },
@@ -113,10 +109,9 @@ const usuarioSlice = createSlice({
         state.guardando = true
         state.error = null
       })
-      .addCase(registrarAdministrador.fulfilled, (state, action) => {
+      .addCase(registrarAdministrador.fulfilled, (state) => {
         state.guardando = false
         state.administradoresCreados += 1
-        state.mensaje = `Se creó el administrador "${action.payload.username}". Ya puede iniciar sesión.`
       })
       .addCase(registrarAdministrador.rejected, (state, action) => {
         state.guardando = false
@@ -138,7 +133,6 @@ const usuarioSlice = createSlice({
       .addCase(editarPerfil.fulfilled, (state, action) => {
         state.guardando = false
         state.perfil = action.payload
-        state.mensaje = 'Tus datos se guardaron correctamente.'
       })
       .addCase(editarPerfil.rejected, (state, action) => {
         state.guardando = false
@@ -166,14 +160,25 @@ const usuarioSlice = createSlice({
         if (indice !== -1) {
           state.usuarios[indice] = action.payload
         }
-        state.mensaje = `${action.payload.username} ahora es ${nombreDeRol(action.payload.rol)}. El cambio rige desde su próximo pedido.`
       })
       .addCase(cambiarRol.rejected, (state, action) => {
         state.guardando = false
         state.error = action.error.message
       })
+      // La orden que devuelve el back trae las millas que se usaron y las que se ganaron: con eso se actualiza
+      // el saldo del perfil sin volver a pedirlo (es la misma cuenta que hace el back)
+      .addCase(confirmarCompra.fulfilled, (state, action) => {
+        if (state.perfil) {
+          state.perfil.millas = state.perfil.millas - action.payload.millasUsadas + action.payload.millasGanadas
+        }
+      })
+      .addCase(cancelarOrden.fulfilled, (state, action) => {
+        if (state.perfil) {
+          state.perfil.millas = Math.max(state.perfil.millas + action.payload.millasUsadas - action.payload.millasGanadas, 0)
+        }
+      })
   },
 })
 
-export const { limpiarMensaje, reiniciarError, reiniciarRegistrado, vencerSesion } = usuarioSlice.actions
+export const { reiniciarError, reiniciarRegistrado, vencerSesion } = usuarioSlice.actions
 export default usuarioSlice.reducer

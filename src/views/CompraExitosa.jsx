@@ -6,7 +6,7 @@ import Mensaje from '../components/comunes/Mensaje'
 import Boleto from '../components/ordenes/Boleto'
 import PagoAprobado from '../components/pago/PagoAprobado'
 import PasosCompra from '../components/pago/PasosCompra'
-import { fetchOrden } from '../redux/ordenesSlice'
+import { fetchOrden, reiniciarConfirmada } from '../redux/ordenesSlice'
 import './DetalleOrden.css'
 
 function CompraExitosa() {
@@ -15,6 +15,11 @@ function CompraExitosa() {
   const { ordenActual, error } = useSelector((state) => state.ordenes)
 
   const orden = ordenActual?.id === Number(id) ? ordenActual : null
+
+  // Ya se llegó a la compra exitosa: la marca del pago se borra para que volver al checkout no redirija acá
+  useEffect(() => {
+    dispatch(reiniciarConfirmada())
+  }, [dispatch])
 
   // Al llegar desde el pago la orden ya está en el store; al recargar la página hay que pedirla
   useEffect(() => {

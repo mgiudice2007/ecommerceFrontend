@@ -35,8 +35,7 @@ const initialState = {
   ordenActual: null,
   // Id de la orden que se acaba de pagar, hasta que la vista lo consume para ir a la pantalla de compra exitosa
   ordenConfirmada: null,
-  mensaje: null,
-  // PDF de la orden de compra listo para bajar ({ id, url }); se limpia apenas la vista lo descarga
+  // PDF de la última orden que se pidió ({ id, url }): si se vuelve a la misma orden, se baja sin pedirlo de nuevo
   pdf: null,
   descargandoPdf: false,
   loading: false,
@@ -48,12 +47,6 @@ const ordenesSlice = createSlice({
   name: 'ordenes',
   initialState,
   reducers: {
-    limpiarMensaje: (state) => {
-      state.mensaje = null
-    },
-    pdfDescargado: (state) => {
-      state.pdf = null
-    },
     reiniciarConfirmada: (state) => {
       state.ordenConfirmada = null
       state.error = null
@@ -93,12 +86,14 @@ const ordenesSlice = createSlice({
         state.guardando = true
         state.error = null
       })
-      // La lista de compras cambió: queda sin cargar y se pide al entrar a "Mis compras"
+      // El back devuelve la orden creada: si la lista ya estaba cargada, la compra nueva va primera (es la más reciente)
       .addCase(confirmarCompra.fulfilled, (state, action) => {
         state.guardando = false
         state.ordenActual = action.payload
         state.ordenConfirmada = action.payload.id
-        state.ordenes = null
+        if (state.ordenes) {
+          state.ordenes = [action.payload, ...state.ordenes]
+        }
       })
       .addCase(confirmarCompra.rejected, (state, action) => {
         state.guardando = false
@@ -119,7 +114,6 @@ const ordenesSlice = createSlice({
         if (state.ordenActual?.id === action.payload.id) {
           state.ordenActual = action.payload
         }
-        state.mensaje = `Cancelaste la compra #${action.payload.id}. Los asientos volvieron a estar disponibles.`
       })
       .addCase(cancelarOrden.rejected, (state, action) => {
         state.guardando = false
@@ -140,5 +134,5 @@ const ordenesSlice = createSlice({
   },
 })
 
-export const { limpiarMensaje, pdfDescargado, reiniciarConfirmada } = ordenesSlice.actions
+export const { reiniciarConfirmada } = ordenesSlice.actions
 export default ordenesSlice.reducer

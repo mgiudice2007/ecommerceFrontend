@@ -32,7 +32,8 @@ import ValidarEmbarque from './views/admin/ValidarEmbarque'
 function App() {
   const dispatch = useDispatch()
   const navigate = useNavigate()
-  const sesion = useSelector((state) => state.usuario.sesion)
+  const { sesion, perfil } = useSelector((state) => state.usuario)
+  const carrito = useSelector((state) => state.carrito.carrito)
   const avisos = useSelector((state) => state.avisos.lista)
 
   const cerrarUnAviso = useCallback((id) => dispatch(cerrarAviso(id)), [dispatch])
@@ -44,15 +45,19 @@ function App() {
     dispatch(fetchClases())
   }, [dispatch])
 
-  // Al iniciar sesión se piden el perfil y, si es comprador, su carrito
+  // Con sesión iniciada se piden el perfil y, si es comprador, su carrito, solo si todavía no están en el store.
+  // Después ya no se piden más: cada cambio (pagar, cancelar, editar el perfil) los actualiza con la respuesta del back
   useEffect(() => {
-    if (sesion) {
+    if (sesion && !perfil) {
       dispatch(fetchPerfil())
     }
-    if (sesion?.rol === 'COMPRADOR') {
+  }, [sesion, perfil, dispatch])
+
+  useEffect(() => {
+    if (sesion?.rol === 'COMPRADOR' && !carrito) {
       dispatch(fetchCarrito())
     }
-  }, [sesion, dispatch])
+  }, [sesion, carrito, dispatch])
 
   // Cuando vence el token se cierra la sesión y se vuelve al login
   useEffect(() => {

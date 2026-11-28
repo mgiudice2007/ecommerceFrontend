@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, Navigate } from 'react-router-dom'
 import EncabezadoPagina from '../../components/EncabezadoPagina'
 import CamposVuelo from '../../components/admin/CamposVuelo'
 import Mensaje from '../../components/comunes/Mensaje'
@@ -9,26 +9,19 @@ import { cuerpoVuelo, FORM_VUELO_VACIO, problemaEnVuelo } from '../../utils/vuel
 import './Panel.css'
 
 function FormVuelo() {
-  const navigate = useNavigate()
   const dispatch = useDispatch()
   const { aeropuertos, categorias } = useSelector((state) => state.catalogo)
   const { vueloGuardado, guardando, error: errorDelBackend } = useSelector((state) => state.vuelos)
 
   const [formData, setFormData] = useState(FORM_VUELO_VACIO)
   const [problema, setProblema] = useState('')
+  // Si este formulario ya se mandó: así no se confunde con un vuelo guardado desde otra pantalla
+  const [enviado, setEnviado] = useState(false)
 
   // Al abrir el formulario no puede quedar el error de otra pantalla
   useEffect(() => {
     dispatch(reiniciarGuardado())
   }, [dispatch])
-
-  // Cuando el backend confirma que el vuelo se creó, se pasa a cargarle las clases
-  useEffect(() => {
-    if (vueloGuardado) {
-      dispatch(reiniciarGuardado())
-      navigate(`/panel/vuelos/${vueloGuardado.id}`, { state: { recienCreado: true } })
-    }
-  }, [vueloGuardado, dispatch, navigate])
 
   const handleSubmit = (e) => {
     e.preventDefault()
@@ -36,7 +29,13 @@ function FormVuelo() {
     setProblema(encontrado)
     if (encontrado) return
 
+    setEnviado(true)
     dispatch(crearVuelo(cuerpoVuelo(formData)))
+  }
+
+  // Cuando el back confirma que el vuelo se creó, se pasa a cargarle las clases
+  if (enviado && vueloGuardado) {
+    return <Navigate to={`/panel/vuelos/${vueloGuardado.id}`} state={{ recienCreado: true }} />
   }
 
   const error = problema || errorDelBackend

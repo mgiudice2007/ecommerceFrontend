@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { Link, useParams } from 'react-router-dom'
 import Confirmacion from '../components/Confirmacion'
@@ -7,38 +7,28 @@ import Mensaje from '../components/comunes/Mensaje'
 import Boleto from '../components/ordenes/Boleto'
 import BotonPdf from '../components/ordenes/BotonPdf'
 import EncabezadoOrden from '../components/ordenes/EncabezadoOrden'
-import { avisar } from '../redux/avisosSlice'
-import { cancelarOrden, descargarPdf, fetchOrden, limpiarMensaje, pdfDescargado } from '../redux/ordenesSlice'
-import { fetchPerfil } from '../redux/usuarioSlice'
+import { cancelarOrden, descargarPdf, fetchOrden } from '../redux/ordenesSlice'
 import { textoCancelacion } from '../utils/ordenes'
 import './DetalleOrden.css'
 
 function DetalleOrden() {
   const { id } = useParams()
   const dispatch = useDispatch()
-  const { ordenActual, mensaje, guardando: cancelando, error, pdf, descargandoPdf } = useSelector(
+  const { ordenes, ordenActual, guardando: cancelando, error, pdf, descargandoPdf } = useSelector(
     (state) => state.ordenes,
   )
 
-  // El store guarda la última orden que se pidió: solo sirve si es la de esta página
-  const orden = ordenActual?.id === Number(id) ? ordenActual : null
+  // La orden se busca primero en el store (la última que se abrió o la lista de Mis compras); solo si no está
+  // (por ejemplo, con F5 en esta página) se le pide al back
+  const orden =
+    (ordenActual?.id === Number(id) ? ordenActual : null) ?? ordenes?.find((o) => o.id === Number(id)) ?? null
   const [preguntando, setPreguntando] = useState(false)
 
-  // Una vez que el botón bajó el archivo, el store lo olvida (así no se vuelve a bajar al volver a la página)
-  const limpiarPdf = useCallback(() => dispatch(pdfDescargado()), [dispatch])
-
   useEffect(() => {
-    dispatch(fetchOrden(id))
-  }, [id, dispatch])
-
-  // Cuando el backend confirma la cancelación, su aviso sale flotante y se actualizan las millas del perfil
-  useEffect(() => {
-    if (mensaje) {
-      dispatch(avisar(mensaje))
-      dispatch(fetchPerfil())
-      dispatch(limpiarMensaje())
+    if (!orden) {
+      dispatch(fetchOrden(id))
     }
-  }, [mensaje, dispatch])
+  }, [id, orden, dispatch])
 
   if (error && !orden) {
     return (
@@ -81,7 +71,6 @@ function DetalleOrden() {
           url={pdf?.id === orden.id ? pdf.url : null}
           descargando={descargandoPdf}
           onDescargar={() => dispatch(descargarPdf(orden.id))}
-          onDescargado={limpiarPdf}
         />
         {orden.sePuedeCancelar && (
           <button className="boton boton-peligro" onClick={() => setPreguntando(true)} disabled={cancelando}>

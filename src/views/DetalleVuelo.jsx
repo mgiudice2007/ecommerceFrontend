@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
-import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import GaleriaFotos from '../components/GaleriaFotos'
 import Cargando from '../components/comunes/Cargando'
 import Mensaje from '../components/comunes/Mensaje'
@@ -12,7 +12,6 @@ import ListaClases from '../components/detalle/ListaClases'
 import PanelCompra from '../components/detalle/PanelCompra'
 import PortadaVuelo from '../components/detalle/PortadaVuelo'
 import ResumenSeleccion from '../components/detalle/ResumenSeleccion'
-import { avisar } from '../redux/avisosSlice'
 import { agregarPasajes, reiniciarAgregado } from '../redux/carritoSlice'
 import { fetchFotosVuelo, fetchMapaAsientos, fetchVuelo } from '../redux/vuelosSlice'
 import { leerPasajeros, textoPasajeros } from '../utils/pasajeros'
@@ -42,8 +41,7 @@ function DetalleVuelo() {
   const [pasajeros, setPasajeros] = useState(leerPasajeros(searchParams))
   const [claseInicial] = useState(searchParams.get('clase'))
   const [asientos, setAsientos] = useState(searchParams.get('asientos') ? searchParams.get('asientos').split(',') : [])
-  // Lo que se pidió agregar, para el aviso, y si después hay que seguir con el vuelo de vuelta
-  const [textoAgregado, setTextoAgregado] = useState('')
+  // Si después de agregar hay que seguir con el vuelo de vuelta
   const [seguirConVuelta, setSeguirConVuelta] = useState(false)
 
   useEffect(() => {
@@ -51,29 +49,6 @@ function DetalleVuelo() {
     dispatch(fetchVuelo(id))
     dispatch(fetchFotosVuelo(Number(id)))
   }, [id, dispatch])
-
-  // Cuando el backend confirma los pasajes y hay que elegir la vuelta, sale el aviso flotante y se sigue a
-  // la búsqueda de la vuelta
-  useEffect(() => {
-    if (pasajesAgregados && seguirConVuelta) {
-      dispatch(reiniciarAgregado())
-      dispatch(
-        avisar({
-          texto: 'Tu vuelo de ida ya está en el carrito. Ahora elegí el vuelo de vuelta.',
-          enlace: { a: '/carrito', texto: 'Ir al carrito' },
-        }),
-      )
-      navigate(urlParaElegirVuelta(searchParams, pasajeros))
-    }
-  }, [pasajesAgregados, seguirConVuelta, dispatch, navigate, searchParams, pasajeros])
-
-  // Cuando el backend confirma los pasajes y se queda en esta página, lo que se agregó sale en el aviso
-  // flotante (textoAgregado vacío = no se pidió agregar nada desde que se abrió la página)
-  useEffect(() => {
-    if (pasajesAgregados && !seguirConVuelta && textoAgregado) {
-      dispatch(avisar({ texto: textoAgregado, enlace: { a: '/carrito', texto: 'Ir al carrito' } }))
-    }
-  }, [pasajesAgregados, seguirConVuelta, textoAgregado, dispatch])
 
   // La clase elegida es la que tocó el usuario; si no tocó ninguna, la de la URL o la primera con lugar
   const disponibilidades = vuelo?.disponibilidades ?? []
@@ -88,6 +63,11 @@ function DetalleVuelo() {
       dispatch(fetchMapaAsientos(elegidaId))
     }
   }, [elegidaId, dispatch])
+
+  // Cuando el back confirma los pasajes de la ida, se sigue a la búsqueda de la vuelta (el aviso lo pone el slice de avisos)
+  if (pasajesAgregados && seguirConVuelta) {
+    return <Navigate to={urlParaElegirVuelta(searchParams, pasajeros)} />
+  }
 
   if (error && !vuelo) {
     return (
@@ -136,10 +116,11 @@ function DetalleVuelo() {
     }
 
     setSeguirConVuelta(irAVuelta)
-    setTextoAgregado(
-      `Agregaste ${textoPasajeros(pasajeros)} en ${elegida.claseNombre} al carrito (asientos ${asientos.join(', ')}).`,
-    )
-    dispatch(agregarPasajes({ disponibilidadId: elegida.id, ...pasajeros, asientos }))
+    // El texto del aviso viaja con la acción: el slice de avisos lo muestra cuando el back confirma
+    const aviso = irAVuelta
+      ? 'Tu vuelo de ida ya está en el carrito. Ahora elegí el vuelo de vuelta.'
+      : `Agregaste ${textoPasajeros(pasajeros)} en ${elegida.claseNombre} al carrito (asientos ${asientos.join(', ')}).`
+    dispatch(agregarPasajes({ pasajes: { disponibilidadId: elegida.id, ...pasajeros, asientos }, aviso }))
   }
 
   const agregarOtros = () => {

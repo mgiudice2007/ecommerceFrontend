@@ -3,25 +3,16 @@ import { useDispatch, useSelector } from 'react-redux'
 import { Link } from 'react-router-dom'
 import EncabezadoPagina from '../../components/EncabezadoPagina'
 import FormAdministrador from '../../components/admin/FormAdministrador'
-import { avisar } from '../../redux/avisosSlice'
-import { limpiarMensaje, reiniciarError } from '../../redux/usuarioSlice'
+import { reiniciarError } from '../../redux/usuarioSlice'
 import './Panel.css'
 
 function CrearAdmin() {
   const dispatch = useDispatch()
-  const { mensaje, administradoresCreados } = useSelector((state) => state.usuario)
+  const { administradoresCreados } = useSelector((state) => state.usuario)
 
   useEffect(() => {
     dispatch(reiniciarError())
   }, [dispatch])
-
-  // Cuando el backend confirma que se creó el administrador, se avisa con un mensaje flotante
-  useEffect(() => {
-    if (mensaje) {
-      dispatch(avisar(mensaje))
-      dispatch(limpiarMensaje())
-    }
-  }, [mensaje, dispatch])
 
   return (
     <>
@@ -34,6 +25,7 @@ function CrearAdmin() {
       </EncabezadoPagina>
 
       <div className="contenedor sobre-encabezado">
+        {/* Cada administrador creado cambia la key y el formulario se vuelve a armar vacío. El aviso lo pone el slice de avisos */}
         <FormAdministrador key={administradoresCreados} />
       </div>
     </>

@@ -17,6 +17,21 @@ const pedirPortada = async (vueloId) => {
   return fotos.length === 0 ? null : pedirImagen(fotos[0].id)
 }
 
+// Después de cambiar las clases del vuelo actual, su fila del panel y los asientos del resumen quedan al día
+// con lo que respondió el back, sin volver a pedir el panel
+const actualizarFilaDelPanel = (state) => {
+  const lista = state.vuelosPanel.datos?.content
+  const indice = lista ? lista.findIndex((vuelo) => vuelo.id === state.vueloActual.id) : -1
+  if (indice === -1) return
+  if (state.resumenPanel) {
+    const antes = asientosDe(lista[indice])
+    const ahora = asientosDe(state.vueloActual)
+    state.resumenPanel.asientosTotales += ahora.totales - antes.totales
+    state.resumenPanel.asientosVendidos += ahora.vendidos - antes.vendidos
+  }
+  lista[indice] = state.vueloActual
+}
+
 // La foto que se acaba de subir se muestra con el archivo que eligió el administrador, sin pedirla de nuevo
 const leerArchivo = (archivo) =>
   new Promise((resolve) => {
@@ -183,15 +198,11 @@ const vuelosSlice = createSlice({
     vuelosPanel: { pagina: 0, texto: '', datos: null },
     resumenPanel: null,
     vueloGuardado: null,
-    mensaje: null,
     loading: false,
     guardando: false,
     error: null,
   },
   reducers: {
-    limpiarMensaje: (state) => {
-      state.mensaje = null
-    },
     // Al abrir un formulario o al terminar de usar el vuelo guardado: se borra el resultado y el error de la vez anterior
     reiniciarGuardado: (state) => {
       state.vueloGuardado = null
@@ -292,9 +303,18 @@ const vuelosSlice = createSlice({
         state.guardando = true
         state.error = null
       })
+      // El vuelo nuevo ya queda como vuelo actual, sin fotos ni descuentos: la pantalla de gestión no lo pide de nuevo.
+      // En el panel suma un vuelo; en qué página cae lo decide el back, así que esa lista se pide al volver al panel
       .addCase(crearVuelo.fulfilled, (state, action) => {
         state.guardando = false
         state.vueloGuardado = action.payload
+        state.vueloActual = action.payload
+        state.fotosVuelo = { vueloId: action.payload.id, lista: [] }
+        state.descuentosVuelo = { vueloId: action.payload.id, lista: [] }
+        state.vuelosPanel.datos = null
+        if (state.resumenPanel) {
+          state.resumenPanel.vuelos += 1
+        }
       })
       .addCase(crearVuelo.rejected, (state, action) => {
         state.guardando = false
@@ -326,7 +346,7 @@ const vuelosSlice = createSlice({
       })
       // El backend devuelve el nuevo estado: se actualiza la lista y los totales del panel sin volver a pedirlos
       .addCase(cambiarEstadoVuelo.fulfilled, (state, action) => {
-        const { id, estado, mensaje } = action.payload
+        const { id, estado } = action.payload
         const lista = state.vuelosPanel.datos.content
         const indice = lista.findIndex((vuelo) => vuelo.id === id)
         if (indice !== -1) {
@@ -341,7 +361,6 @@ const vuelosSlice = createSlice({
             lista[indice].estado = estado
           }
         }
-        state.mensaje = mensaje
       })
       .addCase(cambiarEstadoVuelo.rejected, (state, action) => {
         state.error = action.error.message
@@ -353,7 +372,6 @@ const vuelosSlice = createSlice({
       .addCase(subirFoto.fulfilled, (state, action) => {
         state.guardando = false
         state.fotosVuelo.lista = [...state.fotosVuelo.lista, action.payload]
-        state.mensaje = 'Foto subida.'
       })
       .addCase(subirFoto.rejected, (state, action) => {
         state.guardando = false
@@ -366,7 +384,6 @@ const vuelosSlice = createSlice({
       .addCase(eliminarFoto.fulfilled, (state, action) => {
         state.guardando = false
         state.fotosVuelo.lista = state.fotosVuelo.lista.filter((foto) => foto.id !== action.payload.id)
-        state.mensaje = action.payload.mensaje
       })
       .addCase(eliminarFoto.rejected, (state, action) => {
         state.guardando = false
@@ -379,7 +396,6 @@ const vuelosSlice = createSlice({
       .addCase(crearDescuento.fulfilled, (state, action) => {
         state.guardando = false
         state.descuentosVuelo.lista = [...state.descuentosVuelo.lista, action.payload]
-        state.mensaje = 'Descuento creado.'
       })
       .addCase(crearDescuento.rejected, (state, action) => {
         state.guardando = false
@@ -396,7 +412,6 @@ const vuelosSlice = createSlice({
         if (indice !== -1) {
           lista[indice] = action.payload
         }
-        state.mensaje = action.payload.activo ? 'Descuento activado.' : 'Descuento pausado.'
       })
       .addCase(alternarDescuento.rejected, (state, action) => {
         state.guardando = false
@@ -409,7 +424,6 @@ const vuelosSlice = createSlice({
       .addCase(eliminarDescuento.fulfilled, (state, action) => {
         state.guardando = false
         state.descuentosVuelo.lista = state.descuentosVuelo.lista.filter((descuento) => descuento.id !== action.payload.id)
-        state.mensaje = action.payload.mensaje
       })
       .addCase(eliminarDescuento.rejected, (state, action) => {
         state.guardando = false
@@ -422,7 +436,7 @@ const vuelosSlice = createSlice({
       .addCase(crearDisponibilidad.fulfilled, (state, action) => {
         state.guardando = false
         state.vueloActual.disponibilidades = [...state.vueloActual.disponibilidades, action.payload]
-        state.mensaje = 'Clase agregada. Ya se puede comprar.'
+        actualizarFilaDelPanel(state)
       })
       .addCase(crearDisponibilidad.rejected, (state, action) => {
         state.guardando = false
@@ -439,7 +453,7 @@ const vuelosSlice = createSlice({
         if (indice !== -1) {
           lista[indice] = action.payload
         }
-        state.mensaje = `Se actualizó la clase ${action.payload.claseNombre}.`
+        actualizarFilaDelPanel(state)
       })
       .addCase(editarDisponibilidad.rejected, (state, action) => {
         state.guardando = false
@@ -454,7 +468,7 @@ const vuelosSlice = createSlice({
         state.vueloActual.disponibilidades = state.vueloActual.disponibilidades.filter(
           (disponibilidad) => disponibilidad.id !== action.payload.id,
         )
-        state.mensaje = `Se eliminó la clase ${action.payload.claseNombre} del vuelo.`
+        actualizarFilaDelPanel(state)
       })
       .addCase(eliminarDisponibilidad.rejected, (state, action) => {
         state.guardando = false
@@ -463,5 +477,5 @@ const vuelosSlice = createSlice({
   },
 })
 
-export const { limpiarMensaje, reiniciarGuardado } = vuelosSlice.actions
+export const { reiniciarGuardado } = vuelosSlice.actions
 export default vuelosSlice.reducer

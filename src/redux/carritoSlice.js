@@ -1,6 +1,6 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit'
 import { clienteApi } from './conexion'
-import { confirmarCompra } from './ordenesSlice'
+import { cancelarOrden, confirmarCompra } from './ordenesSlice'
 import { logout, vencerSesion } from './usuarioSlice'
 
 export const fetchCarrito = createAsyncThunk('carrito/fetchCarrito', async () => {
@@ -19,10 +19,11 @@ export const fetchVuelosDelCarrito = createAsyncThunk('carrito/fetchVuelosDelCar
   return vuelos
 })
 
-// Las tres operaciones que cambian el carrito devuelven el carrito completo: reemplaza al del store, sin volver a pedirlo
-export const agregarPasajes = createAsyncThunk('carrito/agregarPasajes', async (pasajes) => {
+// Las tres operaciones que cambian el carrito devuelven el carrito completo: reemplaza al del store, sin volver a pedirlo.
+// Al agregar, la vista manda también el texto del aviso ("Agregaste 2 adultos..."), que vuelve junto con el carrito
+export const agregarPasajes = createAsyncThunk('carrito/agregarPasajes', async ({ pasajes, aviso }) => {
   const { data } = await clienteApi.post('/api/carrito/pasajes', pasajes)
-  return data
+  return { carrito: data, aviso }
 })
 
 export const cambiarCantidad = createAsyncThunk('carrito/cambiarCantidad', async ({ itemId, cantidad }) => {
@@ -68,8 +69,26 @@ const carritoSlice = createSlice({
         state.loading = false
         state.error = action.error.message
       })
-      // Al pagar, el backend vacía el carrito: queda sin cargar y se pide de nuevo la próxima vez
-      .addCase(confirmarCompra.fulfilled, () => initialState)
+      // Al pagar, el back vacía el carrito y mueve las millas: se hace lo mismo acá, sin volver a pedirlo
+      .addCase(confirmarCompra.fulfilled, (state, action) => {
+        state.vuelosDelCarrito = {}
+        if (state.carrito) {
+          state.carrito.items = []
+          state.carrito.total = 0
+          state.carrito.millasAGanar = 0
+          state.carrito.millasDisponibles =
+            state.carrito.millasDisponibles - action.payload.millasUsadas + action.payload.millasGanadas
+        }
+      })
+      // Al cancelar una compra vuelven las millas usadas y se descuentan las ganadas (la misma cuenta del back)
+      .addCase(cancelarOrden.fulfilled, (state, action) => {
+        if (state.carrito) {
+          state.carrito.millasDisponibles = Math.max(
+            state.carrito.millasDisponibles + action.payload.millasUsadas - action.payload.millasGanadas,
+            0,
+          )
+        }
+      })
       // Al salir de la sesión no queda nada del carrito del usuario anterior
       .addCase(logout.fulfilled, () => initialState)
       .addCase(logout.rejected, () => initialState)
@@ -82,11 +101,10 @@ const carritoSlice = createSlice({
         state.pasajesAgregados = false
         state.error = null
       })
-      // Agregar pasajes cambia los lugares libres de ese vuelo: los datos guardados de los vuelos ya no sirven
+      // Los vuelos ya guardados siguen sirviendo: se pide solo el que falte. Si los lugares libres cambiaron, el back lo valida al guardar
       .addCase(agregarPasajes.fulfilled, (state, action) => {
         state.guardando = false
-        state.carrito = action.payload
-        state.vuelosDelCarrito = {}
+        state.carrito = action.payload.carrito
         state.pasajesAgregados = true
       })
       .addCase(agregarPasajes.rejected, (state, action) => {

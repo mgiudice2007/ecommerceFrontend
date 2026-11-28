@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, Navigate } from 'react-router-dom'
 import EncabezadoPagina from '../components/EncabezadoPagina'
 import ResumenCompra from '../components/carrito/ResumenCompra'
 import SelectorMillas from '../components/carrito/SelectorMillas'
@@ -11,9 +11,7 @@ import DetallePago from '../components/pago/DetallePago'
 import PasosCompra from '../components/pago/PasosCompra'
 import SelectorMedioPago from '../components/pago/SelectorMedioPago'
 import PasoPasajeros from '../components/pasajeros/PasoPasajeros'
-import { fetchCarrito } from '../redux/carritoSlice'
 import { confirmarCompra, reiniciarConfirmada } from '../redux/ordenesSlice'
-import { fetchPerfil } from '../redux/usuarioSlice'
 import { calcularMillas, vuelosSinAdulto } from '../utils/carrito'
 import { armarPersonas, pedidoDePasajeros, validarPersonas } from '../utils/datosPasajeros'
 import {
@@ -29,7 +27,6 @@ import './Carrito.css'
 import './Checkout.css'
 
 function Checkout() {
-  const navigate = useNavigate()
   const dispatch = useDispatch()
   const { carrito, error: errorCarrito } = useSelector((state) => state.carrito)
   const { ordenConfirmada, guardando: pagando, error: errorDelPago } = useSelector((state) => state.ordenes)
@@ -44,19 +41,16 @@ function Checkout() {
   const [cambios, setCambios] = useState({})
   const [intentoPasajeros, setIntentoPasajeros] = useState(false)
 
+  // El carrito ya está en el store (lo pide App al iniciar sesión): al entrar solo se borra el error de un pago anterior
   useEffect(() => {
     dispatch(reiniciarConfirmada())
-    dispatch(fetchCarrito())
   }, [dispatch])
 
-  // Cuando el backend confirma el pago, se actualizan las millas del perfil y se sigue a la compra exitosa
-  useEffect(() => {
-    if (ordenConfirmada) {
-      dispatch(fetchPerfil())
-      dispatch(reiniciarConfirmada())
-      navigate(`/compra-exitosa/${ordenConfirmada}`, { replace: true })
-    }
-  }, [ordenConfirmada, dispatch, navigate])
+  // Cuando el back confirma el pago, la orden nueva queda en el store y se sigue a la compra exitosa.
+  // Las millas del perfil y el carrito vacío ya los actualizaron sus slices con la misma respuesta
+  if (ordenConfirmada) {
+    return <Navigate to={`/compra-exitosa/${ordenConfirmada}`} replace />
+  }
 
   if (!carrito) {
     return (

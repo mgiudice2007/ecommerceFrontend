@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
-import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
+import { Link, Navigate, useLocation, useParams } from 'react-router-dom'
 import EncabezadoPagina from '../../components/EncabezadoPagina'
 import FormClase from '../../components/admin/FormClase'
 import FormDatosVuelo from '../../components/admin/FormDatosVuelo'
@@ -12,7 +12,6 @@ import TablaClases from '../../components/admin/TablaClases'
 import TablaDescuentos from '../../components/admin/TablaDescuentos'
 import Cargando from '../../components/comunes/Cargando'
 import Mensaje from '../../components/comunes/Mensaje'
-import { avisar } from '../../redux/avisosSlice'
 import {
   alternarDescuento,
   crearDescuento,
@@ -25,7 +24,6 @@ import {
   fetchDescuentosVuelo,
   fetchFotosVuelo,
   fetchVuelo,
-  limpiarMensaje,
   reiniciarGuardado,
   subirFoto,
 } from '../../redux/vuelosSlice'
@@ -47,11 +45,10 @@ function GestionVuelo() {
   const { id } = useParams()
   const vueloId = Number(id)
   const location = useLocation()
-  const navigate = useNavigate()
   const dispatch = useDispatch()
 
   const { clases, aeropuertos, categorias } = useSelector((state) => state.catalogo)
-  const { vueloActual, fotosVuelo, descuentosVuelo, vueloGuardado, mensaje, guardando, error } = useSelector(
+  const { vueloActual, fotosVuelo, descuentosVuelo, vueloGuardado, guardando, error } = useSelector(
     (state) => state.vuelos,
   )
 
@@ -61,32 +58,34 @@ function GestionVuelo() {
   const descuentos = descuentosVuelo.vueloId === vueloId ? descuentosVuelo.lista : []
 
   const [pestania, setPestania] = useState(location.state?.recienCreado ? 'clases' : 'datos')
-  // Avisos de los formularios (por ejemplo, fechas sin completar): lo que responde el backend sale de `error` y `mensaje`
+  // Avisos de los formularios (por ejemplo, fechas sin completar): lo que responde el backend sale de `error`
   const [aviso, setAviso] = useState(null)
+  // Si se mandaron los datos del vuelo desde acá: así no se confunde con el vuelo recién creado en el otro formulario
+  const [datosEnviados, setDatosEnviados] = useState(false)
 
   useEffect(() => {
     dispatch(reiniciarGuardado())
-    dispatch(fetchVuelo(vueloId))
-    dispatch(fetchFotosVuelo(vueloId))
-    dispatch(fetchDescuentosVuelo(vueloId))
-  }, [vueloId, dispatch])
+  }, [dispatch])
 
-  // Cuando el backend confirma un cambio de clases, descuentos o fotos, su mensaje sale como aviso flotante
+  // Vuelo, fotos y descuentos se piden solo si lo guardado en el store es de otro vuelo. Los cambios de esta
+  // pantalla (clases, descuentos, fotos) actualizan el store con la respuesta del back, sin volver a pedirlos
+  const idVueloActual = vueloActual?.id
   useEffect(() => {
-    if (mensaje) {
-      dispatch(avisar(mensaje))
-      dispatch(limpiarMensaje())
+    if (idVueloActual !== vueloId) {
+      dispatch(fetchVuelo(vueloId))
     }
-  }, [mensaje, dispatch])
+  }, [idVueloActual, vueloId, dispatch])
 
-  // Cuando el backend confirma que se guardaron los datos del vuelo, se avisa y se vuelve al panel
+  const fotosDeId = fotosVuelo.vueloId
+  const descuentosDeId = descuentosVuelo.vueloId
   useEffect(() => {
-    if (vueloGuardado) {
-      dispatch(avisar(`Se guardaron los cambios del vuelo ${vueloGuardado.numeroVuelo}.`))
-      dispatch(reiniciarGuardado())
-      navigate('/panel')
+    if (fotosDeId !== vueloId) {
+      dispatch(fetchFotosVuelo(vueloId))
     }
-  }, [vueloGuardado, dispatch, navigate])
+    if (descuentosDeId !== vueloId) {
+      dispatch(fetchDescuentosVuelo(vueloId))
+    }
+  }, [fotosDeId, descuentosDeId, vueloId, dispatch])
 
   const elegirPestania = (nueva) => {
     setPestania(nueva)
@@ -98,6 +97,11 @@ function GestionVuelo() {
   const despachar = (accion) => {
     setAviso(null)
     dispatch(accion)
+  }
+
+  // Cuando el back confirma que se guardaron los datos del vuelo, se vuelve al panel (el aviso lo pone el slice de avisos)
+  if (datosEnviados && vueloGuardado) {
+    return <Navigate to="/panel" />
   }
 
   if (error && !vuelo) {
@@ -152,7 +156,10 @@ function GestionVuelo() {
             aeropuertos={aeropuertos}
             categorias={categorias}
             guardando={guardando}
-            onGuardar={(formData) => despachar(editarVuelo({ id: vuelo.id, vuelo: cuerpoVuelo(formData) }))}
+            onGuardar={(formData) => {
+              setDatosEnviados(true)
+              despachar(editarVuelo({ id: vuelo.id, vuelo: cuerpoVuelo(formData) }))
+            }}
           />
         )}
 

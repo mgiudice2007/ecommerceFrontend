@@ -10,31 +10,23 @@ import CuentaRegresiva from '../components/ordenes/CuentaRegresiva'
 import SeccionCompras from '../components/ordenes/SeccionCompras'
 import { usePortadas } from '../hooks/usePortadas'
 import { comprasPorMomento, proximoVuelo } from '../utils/ordenes'
-import { avisar } from '../redux/avisosSlice'
-import { cancelarOrden, fetchOrdenes, limpiarMensaje } from '../redux/ordenesSlice'
-import { fetchPerfil } from '../redux/usuarioSlice'
+import { cancelarOrden, fetchOrdenes } from '../redux/ordenesSlice'
 import './MisCompras.css'
 
 function MisCompras() {
   const dispatch = useDispatch()
-  const { ordenes, mensaje, guardando, error } = useSelector((state) => state.ordenes)
+  const { ordenes, guardando, error } = useSelector((state) => state.ordenes)
   // Qué compra se está cancelando y cuál espera la confirmación: solo importan a esta pantalla
   const [cancelandoId, setCancelandoId] = useState(null)
   const [aCancelar, setACancelar] = useState(null)
   const portadas = usePortadas((ordenes ?? []).map((orden) => orden.items[0].vueloId))
 
+  // Las compras se piden una sola vez: pagar y cancelar ya actualizan la lista con la respuesta del back
   useEffect(() => {
-    dispatch(fetchOrdenes())
-  }, [dispatch])
-
-  // Cuando el backend confirma la cancelación, su aviso sale flotante y se actualizan las millas del perfil
-  useEffect(() => {
-    if (mensaje) {
-      dispatch(avisar(mensaje))
-      dispatch(fetchPerfil())
-      dispatch(limpiarMensaje())
+    if (!ordenes) {
+      dispatch(fetchOrdenes())
     }
-  }, [mensaje, dispatch])
+  }, [ordenes, dispatch])
 
   const cancelar = (orden) => {
     setACancelar(null)

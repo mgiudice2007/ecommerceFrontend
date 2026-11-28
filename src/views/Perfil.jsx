@@ -1,11 +1,9 @@
 import { useEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
-import { avisar } from '../redux/avisosSlice'
 import EncabezadoPagina from '../components/EncabezadoPagina'
 import FormPerfil from '../components/perfil/FormPerfil'
 import SellosViaje from '../components/perfil/SellosViaje'
 import { fetchOrdenes } from '../redux/ordenesSlice'
-import { fetchPerfil, limpiarMensaje } from '../redux/usuarioSlice'
 import { fechaLarga, millas } from '../utils/formato'
 import { sellosDeViaje } from '../utils/ordenes'
 import './Perfil.css'
@@ -28,7 +26,7 @@ const NOMBRES_DE_ROL = {
 
 function Perfil() {
   const dispatch = useDispatch()
-  const { perfil, mensaje, error } = useSelector((state) => state.usuario)
+  const { perfil, error } = useSelector((state) => state.usuario)
   const { ordenes } = useSelector((state) => state.ordenes)
   const { aeropuertos } = useSelector((state) => state.catalogo)
   const esComprador = perfil?.rol === 'COMPRADOR'
@@ -40,20 +38,7 @@ function Perfil() {
     }
   }, [esComprador, ordenes, dispatch])
 
-  // El perfil se pide al iniciar sesión; solo se vuelve a pedir si no llegó
-  useEffect(() => {
-    if (!perfil) {
-      dispatch(fetchPerfil())
-    }
-  }, [perfil, dispatch])
-
-  // Cuando el backend confirma que se guardaron los datos, se avisa con un mensaje flotante
-  useEffect(() => {
-    if (mensaje) {
-      dispatch(avisar(mensaje))
-      dispatch(limpiarMensaje())
-    }
-  }, [mensaje, dispatch])
+  // El perfil lo pide App al iniciar sesión: acá solo se lee del store
 
   if (!perfil) {
     return (

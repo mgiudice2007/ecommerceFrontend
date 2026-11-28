@@ -1,29 +1,24 @@
 import { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { login, reiniciarError } from '../redux/usuarioSlice'
+import { Link, Navigate, useLocation } from 'react-router-dom'
+import { login, reiniciarError, reiniciarRegistrado } from '../redux/usuarioSlice'
 import './Auth.css'
 import Etiqueta from '../components/comunes/Etiqueta'
 import Mensaje from '../components/comunes/Mensaje'
 
 function Login() {
-  const navigate = useNavigate()
   const location = useLocation()
   const dispatch = useDispatch()
   const { sesion, sesionVencida, guardando: cargando, error } = useSelector((state) => state.usuario)
 
-  const [formData, setFormData] = useState({ username: '', password: '' })
+  // Si viene de crear la cuenta, el usuario ya queda escrito
+  const recienRegistrado = location.state?.registrado
+  const [formData, setFormData] = useState({ username: recienRegistrado ?? '', password: '' })
 
   useEffect(() => {
     dispatch(reiniciarError())
+    dispatch(reiniciarRegistrado())
   }, [dispatch])
-
-  // Cuando el backend confirma el login, se va a la página que se quería ver o al inicio de su rol
-  useEffect(() => {
-    if (sesion) {
-      navigate(location.state?.desde ?? (sesion.rol === 'COMPRADOR' ? '/' : '/panel'), { replace: true })
-    }
-  }, [sesion, location.state, navigate])
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value })
@@ -34,6 +29,12 @@ function Login() {
     dispatch(login(formData))
   }
 
+  // Cuando el back confirma el login, la sesión aparece en el store y se va a la página que se quería ver
+  // o al inicio de su rol (renderizado condicional, sin efectos)
+  if (sesion) {
+    return <Navigate to={location.state?.desde ?? (sesion.rol === 'COMPRADOR' ? '/' : '/panel')} replace />
+  }
+
   return (
     <div className="contenedor pagina auth">
       <section className="tarjeta auth-formulario">
@@ -41,6 +42,7 @@ function Login() {
         <h1>¡Hola de nuevo! Ingresá a tu cuenta</h1>
         <p className="texto-suave">Gestioná tus pasajes, tu carrito y tus próximos viajes.</p>
 
+        {recienRegistrado && !error && <Mensaje tipo="exito">¡Tu cuenta está creada! Iniciá sesión para empezar.</Mensaje>}
         {sesionVencida && !error && (
           <Mensaje>Tu sesión venció. Iniciá sesión de nuevo para seguir.</Mensaje>
         )}
