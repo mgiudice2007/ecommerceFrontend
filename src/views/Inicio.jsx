@@ -10,7 +10,8 @@ import LlamadoRegistro from '../components/inicio/LlamadoRegistro'
 import SeccionDestinos from '../components/inicio/SeccionDestinos'
 import SeccionMundo from '../components/inicio/SeccionMundo'
 import TableroPartidas from '../components/inicio/TableroPartidas'
-import { fetchPortadas, fetchVuelosDestacados } from '../redux/vuelosSlice'
+import { usePortadas } from '../hooks/usePortadas'
+import { fetchVuelosDestacados } from '../redux/vuelosSlice'
 import { argentinaDe, ATAJOS, destinosMostrados, mundoDe, ofertasDe, REGIONES } from '../utils/destinos'
 import './Inicio.css'
 
@@ -18,19 +19,19 @@ function Inicio() {
   const dispatch = useDispatch()
   const estaLogueado = useSelector((state) => state.usuario.sesion) !== null
   const { aeropuertos } = useSelector((state) => state.catalogo)
-  const { vuelosDestacados: vuelos, portadas, loading, error } = useSelector((state) => state.vuelos)
+  const { vuelosDestacados, loading, error } = useSelector((state) => state.vuelos)
+  const vuelos = vuelosDestacados ?? []
 
   const [region, setRegion] = useState(REGIONES[0].categoria)
 
+  // Los vuelos y sus portadas se piden una sola vez: volver al inicio no los pide de nuevo
   useEffect(() => {
-    dispatch(fetchVuelosDestacados())
-  }, [dispatch])
-
-  useEffect(() => {
-    if (vuelos.length > 0) {
-      dispatch(fetchPortadas(destinosMostrados(vuelos).map((vuelo) => vuelo.id)))
+    if (!vuelosDestacados) {
+      dispatch(fetchVuelosDestacados())
     }
-  }, [vuelos, dispatch])
+  }, [vuelosDestacados, dispatch])
+
+  const portadas = usePortadas(destinosMostrados(vuelos).map((vuelo) => vuelo.id))
 
   const paisDe = (iata) => aeropuertos.find((a) => a.codigoIata === iata)?.pais
 

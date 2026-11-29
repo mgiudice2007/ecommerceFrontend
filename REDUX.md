@@ -34,7 +34,7 @@ Guía para explicar el estado global del frontend. Todo lo que viene del backend
 ## Reglas que seguimos
 
 - **Sin GET después de un POST, PUT o DELETE:** el backend devuelve lo que cambió y el reducer lo agrega (spread), lo reemplaza (`findIndex`) o lo saca (`filter`). Si el cambio toca a otro slice, ese slice escucha la misma acción: al pagar, `usuario` actualiza las millas y `carrito` se vacía con la orden que devolvió el back.
-- **No se pide lo que ya está en el store:** `null` quiere decir "todavía no se pidió". Volver a Mis compras, al carrito o al panel no repite el GET. Las excepciones, con su porqué: la búsqueda (cada búsqueda es otra consulta), el detalle de un vuelo (otros compradores ocupan asientos) y la lista de usuarios del admin (la gente se registra sola en cualquier momento). El panel tiene un botón "Actualizar ventas" para traer las ventas nuevas a pedido.
+- **No se pide lo que ya está en el store:** `null` quiere decir "todavía no se pidió". Volver al inicio, a una búsqueda ya hecha, a Mis compras, al carrito o al panel no repite el GET; las portadas y las fotos de un vuelo se piden una sola vez. Las excepciones, con su porqué: el vuelo y sus asientos en el detalle (otros compradores ocupan lugares) y la lista de usuarios del admin (la gente se registra sola en cualquier momento). El panel tiene un botón "Actualizar ventas" para traer las ventas nuevas a pedido.
 - **Un slice por funcionalidad, no por tabla:** la sesión y los usuarios van juntos.
 - **Estados separados por operación:** `loading` para leer y `guardando` para escribir, y en algunos casos un error propio (`errorMapa`).
 - **Navegar después de un cambio sin `.then` ni `useEffect`:** el reducer deja el resultado en el store (`sesion`, `ordenConfirmada`, `vueloGuardado`, `registrado`, `pasajesAgregados`). La vista está suscripta, se vuelve a dibujar sola y, si el resultado está, devuelve `<Navigate>` (renderizado condicional). La pantalla de destino borra la marca al montarse (`reiniciarConfirmada`, `reiniciarRegistrado`, `reiniciarGuardado`).
@@ -131,4 +131,4 @@ Los mensajes flotantes de éxito. No llama al backend.
 
 - **Acción:** `cerrarAviso(id)` (sincrónica: no va al back, por eso está en `reducers`).
 - **Estado:** `lista`, `ultimoId`.
-- **Cómo funciona:** en `extraReducers` escucha los `fulfilled` de otros slices (cancelar una compra, guardar el perfil, cambiar un rol, editar un vuelo, sus clases, descuentos y fotos, agregar pasajes) y agrega el aviso. `App` dibuja los avisos y cada uno se cierra solo a los 6 segundos.
+- **Cómo funciona:** en `extraReducers` escucha los `fulfilled` de otros slices (cancelar una compra, guardar el perfil, cambiar un rol, editar un vuelo, sus clases, descuentos y fotos, agregar pasajes) y agrega el aviso. El componente `Avisos` los lee del store y cada uno despacha `cerrarAviso` solo a los 6 segundos o al tocar la cruz.

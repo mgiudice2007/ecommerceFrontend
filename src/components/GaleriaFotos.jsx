@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import './GaleriaFotos.css'
 
-function GaleriaFotos({ imagenes, destinoIata, destinoCiudad }) {
+function GaleriaFotos({ fotos, destinoIata, destinoCiudad }) {
   const [seleccionada, setSeleccionada] = useState(0)
 
-  if (imagenes.length === 0) {
+  if (fotos.length === 0) {
     return (
       <div className="galeria-principal galeria-vacia">
         <span>{destinoIata}</span>
@@ -17,20 +17,20 @@ function GaleriaFotos({ imagenes, destinoIata, destinoCiudad }) {
     <div className="galeria">
       <img
         className="galeria-principal"
-        src={imagenes[seleccionada]}
+        src={fotos[seleccionada].imagen}
         alt={`Foto ${seleccionada + 1} de ${destinoCiudad}`}
       />
 
-      {imagenes.length > 1 && (
+      {fotos.length > 1 && (
         <div className="galeria-miniaturas">
-          {imagenes.map((imagen, indice) => (
+          {fotos.map((foto, indice) => (
             <button
-              key={indice}
+              key={foto.id}
               className={indice === seleccionada ? 'activa' : ''}
               onClick={() => setSeleccionada(indice)}
               aria-label={`Ver foto ${indice + 1}`}
             >
-              <img src={imagen} alt="" />
+              <img src={foto.imagen} alt="" />
             </button>
           ))}
         </div>

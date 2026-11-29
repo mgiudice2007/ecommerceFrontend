@@ -42,11 +42,12 @@ function Vuelos() {
     precioMax: searchParams.get('precioMax') ?? '',
   })
 
+  // Cada búsqueda nueva se pide al back; volver a la misma (por ejemplo, desde el detalle de un vuelo) no la repite
   useEffect(() => {
-    if (consultasDeBusqueda(busqueda)) {
+    if (!esDeEstaBusqueda && consultasDeBusqueda(busqueda)) {
       dispatch(fetchBusqueda(busqueda))
     }
-  }, [busqueda, dispatch])
+  }, [esDeEstaBusqueda, busqueda, dispatch])
 
   const cambiarFiltro = (cambios) => {
     const params = new URLSearchParams(searchParams)

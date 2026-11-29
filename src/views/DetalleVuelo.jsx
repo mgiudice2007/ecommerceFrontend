@@ -35,7 +35,7 @@ function DetalleVuelo() {
 
   // El store guarda el último vuelo que se pidió: solo sirve si es el de esta página
   const vuelo = vueloActual?.id === Number(id) ? vueloActual : null
-  const imagenes = fotosVuelo.vueloId === Number(id) ? fotosVuelo.lista.map((foto) => foto.imagen) : []
+  const fotos = fotosVuelo.vueloId === Number(id) ? fotosVuelo.lista : []
 
   const [claseElegidaId, setClaseElegidaId] = useState(null)
   const [pasajeros, setPasajeros] = useState(leerPasajeros(searchParams))
@@ -44,11 +44,19 @@ function DetalleVuelo() {
   // Si después de agregar hay que seguir con el vuelo de vuelta
   const [seguirConVuelta, setSeguirConVuelta] = useState(false)
 
+  // El vuelo se pide cada vez que se abre: otros compradores pueden haber ocupado lugares
   useEffect(() => {
     dispatch(reiniciarAgregado())
     dispatch(fetchVuelo(id))
-    dispatch(fetchFotosVuelo(Number(id)))
   }, [id, dispatch])
+
+  // Las fotos no cambian mientras se compra: se piden solo si las del store son de otro vuelo
+  const fotosDeId = fotosVuelo.vueloId
+  useEffect(() => {
+    if (fotosDeId !== Number(id)) {
+      dispatch(fetchFotosVuelo(Number(id)))
+    }
+  }, [fotosDeId, id, dispatch])
 
   // La clase elegida es la que tocó el usuario; si no tocó ninguna, la de la URL o la primera con lugar
   const disponibilidades = vuelo?.disponibilidades ?? []
@@ -132,7 +140,7 @@ function DetalleVuelo() {
     <>
       {esAdmin && <AvisoVistaAdmin vueloId={vuelo.id} />}
 
-      <PortadaVuelo vuelo={vuelo} imagen={imagenes[0]} />
+      <PortadaVuelo vuelo={vuelo} imagen={fotos[0]?.imagen} />
 
       <div className="contenedor detalle-cuerpo">
         <div className="detalle-layout">
@@ -158,10 +166,10 @@ function DetalleVuelo() {
               />
             )}
 
-            {imagenes.length > 1 && (
+            {fotos.length > 1 && (
               <section>
                 <h2 className="detalle-subtitulo">Conocé {vuelo.destinoCiudad}</h2>
-                <GaleriaFotos imagenes={imagenes} destinoIata={vuelo.destinoIata} destinoCiudad={vuelo.destinoCiudad} />
+                <GaleriaFotos fotos={fotos} destinoIata={vuelo.destinoIata} destinoCiudad={vuelo.destinoCiudad} />
               </section>
             )}
           </div>

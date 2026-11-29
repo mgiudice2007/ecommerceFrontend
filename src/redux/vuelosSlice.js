@@ -187,7 +187,8 @@ export const eliminarDisponibilidad = createAsyncThunk('vuelos/eliminarDisponibi
 const vuelosSlice = createSlice({
   name: 'vuelos',
   initialState: {
-    vuelosDestacados: [],
+    // null = todavía no se pidieron: Inicio y el carrito vacío los piden una sola vez
+    vuelosDestacados: null,
     portadas: {},
     resultadoBusqueda: null,
     vueloActual: null,
@@ -223,8 +224,14 @@ const vuelosSlice = createSlice({
         state.loading = false
         state.error = action.error.message
       })
+      .addCase(fetchPortadas.pending, (state) => {
+        state.error = null
+      })
       .addCase(fetchPortadas.fulfilled, (state, action) => {
         state.portadas = { ...state.portadas, ...action.payload }
+      })
+      .addCase(fetchPortadas.rejected, (state, action) => {
+        state.error = action.error.message
       })
       .addCase(fetchBusqueda.pending, (state) => {
         state.loading = true

@@ -22,7 +22,7 @@ function Carrito() {
   const { vuelosDestacados } = useSelector((state) => state.vuelos)
   const carritoVacio = carrito?.items.length === 0
   // Con el carrito vacio se sugieren tres destinos en oferta
-  const sugeridos = carritoVacio ? ofertasDe(vuelosDestacados).slice(0, 3) : []
+  const sugeridos = carritoVacio ? ofertasDe(vuelosDestacados ?? []).slice(0, 3) : []
   const portadas = usePortadas([
     ...(carrito?.items ?? []).map((item) => item.vueloId),
     ...sugeridos.map((vuelo) => vuelo.id),
@@ -31,10 +31,10 @@ function Carrito() {
   // El carrito lo pide App al iniciar sesión y cada cambio (agregar, sumar, eliminar, pagar) lo reemplaza con la
   // respuesta del back: acá solo se lee del store
   useEffect(() => {
-    if (carritoVacio && vuelosDestacados.length === 0) {
+    if (carritoVacio && !vuelosDestacados) {
       dispatch(fetchVuelosDestacados())
     }
-  }, [carritoVacio, vuelosDestacados.length, dispatch])
+  }, [carritoVacio, vuelosDestacados, dispatch])
 
   // Se piden solo los vuelos que todavía no están en el store
   const vueloIdsFaltantes = (carrito?.items ?? [])
