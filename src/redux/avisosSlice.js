@@ -1,7 +1,7 @@
 import { createSlice } from '@reduxjs/toolkit'
 import { nombreDeRol } from '../utils/roles'
 import { agregarPasajes } from './carritoSlice'
-import { cancelarOrden } from './ordenesSlice'
+import { cancelarOrden, validarPasajeros } from './ordenesSlice'
 import { cambiarRol, editarPerfil, registrarAdministrador } from './usuarioSlice'
 import {
   alternarDescuento,
@@ -16,12 +16,13 @@ import {
   subirFoto,
 } from './vuelosSlice'
 
-// Mensajes flotantes de éxito ("Se guardaron los cambios", "Cancelaste la compra"...). No llama al backend:
+// Mensajes flotantes ("Se guardaron los cambios", "Cancelaste la compra", un pasajero repetido...). No llama al backend:
 // escucha cuando el back confirma una acción de otro slice (fulfilled) y agrega el aviso. Así ninguna vista
-// tiene que estar mirando el store para avisar. Cada aviso es { id, texto, enlace } y enlace puede ser null
-const agregar = (state, texto, enlace = null) => {
+// tiene que estar mirando el store para avisar. Cada aviso es { id, texto, enlace, error }: enlace puede ser null
+// y error indica si es un problema (se ve en rojo y dura más)
+const agregar = (state, texto, enlace = null, error = false) => {
   state.ultimoId += 1
-  state.lista = [...state.lista, { id: state.ultimoId, texto, enlace }]
+  state.lista = [...state.lista, { id: state.ultimoId, texto, enlace, error }]
 }
 
 const avisosSlice = createSlice({
@@ -39,6 +40,10 @@ const avisosSlice = createSlice({
     builder
       .addCase(agregarPasajes.fulfilled, (state, action) => {
         agregar(state, action.payload.aviso, { a: '/carrito', texto: 'Ir al carrito' })
+      })
+      // Si el back rechaza a un pasajero (por ejemplo, ya tiene un pasaje en ese vuelo) se avisa con su motivo
+      .addCase(validarPasajeros.rejected, (state, action) => {
+        agregar(state, action.error.message, null, true)
       })
       .addCase(cancelarOrden.fulfilled, (state, action) => {
         agregar(state, `Cancelaste la compra #${action.payload.id}. Los asientos volvieron a estar disponibles.`)

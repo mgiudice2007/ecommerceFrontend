@@ -12,6 +12,11 @@ export const fetchOrden = createAsyncThunk('ordenes/fetchOrden', async (id) => {
   return data
 })
 
+// Antes de pasar al pago el back revisa los pasajeros (por ejemplo, que nadie tenga ya un pasaje en ese vuelo)
+export const validarPasajeros = createAsyncThunk('ordenes/validarPasajeros', async (pasajeros) => {
+  await clienteApi.post('/api/carrito/pasajeros/validar', { pasajeros })
+})
+
 // El pago: el backend devuelve la orden ya creada
 export const confirmarCompra = createAsyncThunk('ordenes/confirmarCompra', async (pedido) => {
   const { data } = await clienteApi.post('/api/carrito/checkout', pedido)
@@ -35,6 +40,10 @@ const initialState = {
   ordenActual: null,
   // Id de la orden que se acaba de pagar, hasta que la vista lo consume para ir a la pantalla de compra exitosa
   ordenConfirmada: null,
+  // En el checkout: true cuando el back aprobó los pasajeros y se puede pasar al pago
+  pasajerosValidados: false,
+  // Documento que el back rechazó porque esa persona ya tiene un pasaje en el vuelo ({ tipoDocumento, documento })
+  documentoRechazado: null,
   // PDF de la última orden que se pidió ({ id, url }): si se vuelve a la misma orden, se baja sin pedirlo de nuevo
   pdf: null,
   descargandoPdf: false,
@@ -49,6 +58,13 @@ const ordenesSlice = createSlice({
   reducers: {
     reiniciarConfirmada: (state) => {
       state.ordenConfirmada = null
+      state.pasajerosValidados = false
+      state.documentoRechazado = null
+      state.error = null
+    },
+    // Volver a los datos de los pasajeros: hay que validarlos de nuevo antes de pagar
+    editarPasajeros: (state) => {
+      state.pasajerosValidados = false
       state.error = null
     },
   },
@@ -81,6 +97,26 @@ const ordenesSlice = createSlice({
       .addCase(fetchOrden.rejected, (state, action) => {
         state.loading = false
         state.error = action.error.message
+      })
+      .addCase(validarPasajeros.pending, (state) => {
+        state.guardando = true
+        state.documentoRechazado = null
+        state.error = null
+      })
+      .addCase(validarPasajeros.fulfilled, (state) => {
+        state.guardando = false
+        state.pasajerosValidados = true
+      })
+      // El motivo lo muestra el slice de avisos; acá se guarda de quién es, para marcar su documento en rojo.
+      // El back lo nombra como "(DNI 30111222)", así que se busca entre los pasajeros que se mandaron
+      .addCase(validarPasajeros.rejected, (state, action) => {
+        state.guardando = false
+        const rechazado = action.meta.arg.find((pasajero) =>
+          action.error.message.includes(`(${pasajero.tipoDocumento} ${pasajero.documento})`),
+        )
+        if (rechazado) {
+          state.documentoRechazado = { tipoDocumento: rechazado.tipoDocumento, documento: rechazado.documento }
+        }
       })
       .addCase(confirmarCompra.pending, (state) => {
         state.guardando = true
@@ -134,5 +170,5 @@ const ordenesSlice = createSlice({
   },
 })
 
-export const { reiniciarConfirmada } = ordenesSlice.actions
+export const { reiniciarConfirmada, editarPasajeros } = ordenesSlice.actions
 export default ordenesSlice.reducer
