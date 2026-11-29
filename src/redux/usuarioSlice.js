@@ -90,6 +90,9 @@ const usuarioSlice = createSlice({
         state.guardando = false
         state.error = action.error.message
       })
+      .addCase(logout.pending, (state) => {
+        state.guardando = true
+      })
       // Si el backend no responde igual se cierra la sesión en el navegador
       .addCase(logout.fulfilled, () => initialState)
       .addCase(logout.rejected, () => initialState)

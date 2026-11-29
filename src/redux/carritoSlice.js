@@ -93,8 +93,14 @@ const carritoSlice = createSlice({
       .addCase(logout.fulfilled, () => initialState)
       .addCase(logout.rejected, () => initialState)
       .addCase(vencerSesion, () => initialState)
+      .addCase(fetchVuelosDelCarrito.pending, (state) => {
+        state.error = null
+      })
       .addCase(fetchVuelosDelCarrito.fulfilled, (state, action) => {
         state.vuelosDelCarrito = { ...state.vuelosDelCarrito, ...action.payload }
+      })
+      .addCase(fetchVuelosDelCarrito.rejected, (state, action) => {
+        state.error = action.error.message
       })
       .addCase(agregarPasajes.pending, (state) => {
         state.guardando = true

@@ -1,4 +1,4 @@
-import { useCallback, useEffect } from 'react'
+import { useEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { Route, Routes, useNavigate } from 'react-router-dom'
 import Footer from './components/Footer'
@@ -6,7 +6,6 @@ import Avisos from './components/comunes/Avisos'
 import Navbar from './components/Navbar'
 import RutaProtegida from './components/RutaProtegida'
 import VolverArriba from './components/VolverArriba'
-import { cerrarAviso } from './redux/avisosSlice'
 import { fetchCarrito } from './redux/carritoSlice'
 import { fetchAeropuertos, fetchCategorias, fetchClases } from './redux/catalogoSlice'
 import { fetchPerfil, vencerSesion } from './redux/usuarioSlice'
@@ -34,9 +33,6 @@ function App() {
   const navigate = useNavigate()
   const { sesion, perfil } = useSelector((state) => state.usuario)
   const carrito = useSelector((state) => state.carrito.carrito)
-  const avisos = useSelector((state) => state.avisos.lista)
-
-  const cerrarUnAviso = useCallback((id) => dispatch(cerrarAviso(id)), [dispatch])
 
   // El catálogo (aeropuertos, categorías y clases) se pide una sola vez al abrir la app; las vistas solo lo leen del store
   useEffect(() => {
@@ -187,7 +183,7 @@ function App() {
       </main>
 
       <Footer />
-      <Avisos avisos={avisos} onCerrar={cerrarUnAviso} />
+      <Avisos />
     </>
   )
 }
