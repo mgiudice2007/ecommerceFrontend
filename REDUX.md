@@ -73,7 +73,7 @@ Todo lo que es de un vuelo: inicio, búsqueda, detalle y panel del administrador
 - **Cuidado:**
   - Al eliminar un vuelo desde el panel, el reducer lo saca de la lista y descuenta sus asientos del resumen, sin volver a pedir nada.
   - Al cambiar las clases de un vuelo, `actualizarFilaDelPanel` reemplaza su fila del panel y corrige los asientos del resumen.
-  - Al crear un vuelo, queda como `vueloActual` (la pantalla de gestión no lo pide) y el resumen suma uno. La lista del panel se pide al volver, porque el back decide en qué página cae.
+  - Al crear un vuelo, queda como `vueloActual` (la pantalla de gestión no lo pide) y el resumen suma uno. Como el back ordena por id, el vuelo nuevo se agrega al final de la última página del panel, sin volver a pedirla.
 
 ### `carrito`
 

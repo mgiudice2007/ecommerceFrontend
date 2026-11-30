@@ -28,6 +28,18 @@ const limpiarSesion = (state) => {
   state.error = null
 }
 
+// El back ordena por id: el vuelo nuevo va al final de la última página del panel
+const sumarAlPanel = (state, vuelo) => {
+  const pagina = state.vuelosPanel.datos
+  if (!pagina || state.vuelosPanel.texto !== '') return
+  const enLaUltima = pagina.totalPages === 0 || pagina.number === pagina.totalPages - 1
+  if (enLaUltima && pagina.content.length < POR_PAGINA_PANEL) {
+    pagina.content = [...pagina.content, vuelo]
+  }
+  pagina.totalElements += 1
+  pagina.totalPages = Math.ceil(pagina.totalElements / POR_PAGINA_PANEL)
+}
+
 // Actualiza la fila del panel después de cambiar las clases
 const actualizarFilaDelPanel = (state) => {
   const lista = state.vuelosPanel.datos?.content
@@ -312,14 +324,13 @@ const vuelosSlice = createSlice({
         state.guardando = true
         state.error = null
       })
-      // En qué página cae el vuelo nuevo lo decide el back: el panel se pide al volver
       .addCase(crearVuelo.fulfilled, (state, action) => {
         state.guardando = false
         state.vueloGuardado = action.payload
         state.vueloActual = action.payload
         state.fotosVuelo = { vueloId: action.payload.id, lista: [] }
         state.descuentosVuelo = { vueloId: action.payload.id, lista: [] }
-        state.vuelosPanel.datos = null
+        sumarAlPanel(state, action.payload)
         if (state.resumenPanel) {
           state.resumenPanel.vuelos += 1
         }
