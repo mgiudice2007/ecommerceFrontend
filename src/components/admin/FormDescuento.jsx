@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { hoy } from '../../utils/formato'
+import { fechaDeDia, hoy } from '../../utils/formato'
 import { sinRuedita } from '../../utils/validaciones'
 import CampoFecha from '../CampoFecha'
 import Campo from '../comunes/Campo'
@@ -11,8 +11,9 @@ function FormDescuento({ diaDelVuelo, guardando, onCrear, onError }) {
 
   const crear = (e) => {
     e.preventDefault()
+    // Una fecha fuera de rango también queda vacía: el campo dice cuál es el límite
     if (!nuevo.fechaDesde || !nuevo.fechaHasta) {
-      onError('Completá las fechas del descuento')
+      onError(`Revisá las fechas del descuento: van de hoy al ${fechaDeDia(diaDelVuelo)}, el día del vuelo`)
       return
     }
     onCrear(nuevo)
