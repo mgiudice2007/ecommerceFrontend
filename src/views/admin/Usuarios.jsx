@@ -14,21 +14,24 @@ import './Panel.css'
 
 function Usuarios() {
   const dispatch = useDispatch()
-  const { sesion, usuarios, guardando, error } = useSelector((state) => state.usuario)
+  const { sesion, usuarios, loading, guardando, error } = useSelector((state) => state.usuario)
 
-  // Roles elegidos que todavía no se guardaron, qué cuenta se está guardando y los filtros: solo importan a esta pantalla
   const [cambios, setCambios] = useState({})
   const [guardandoId, setGuardandoId] = useState(null)
   const [busqueda, setBusqueda] = useState('')
   const [filtroRol, setFiltroRol] = useState('')
 
-  // Se pide al entrar: los compradores se registran solos en cualquier momento y el admin tiene que verlos.
-  // Cambiar un rol no vuelve a pedir la lista: el slice reemplaza a ese usuario con la respuesta del back
+  // Se pide una sola vez: los registros nuevos se traen con Actualizar
   useEffect(() => {
-    dispatch(fetchUsuarios())
-  }, [dispatch])
+    if (!usuarios) {
+      dispatch(fetchUsuarios())
+    }
+  }, [usuarios, dispatch])
 
-  // Una elección que ya coincide con el rol guardado deja de ser un cambio pendiente
+  const actualizar = () => {
+    dispatch(fetchUsuarios())
+  }
+
   const pendientes = Object.fromEntries(
     Object.entries(cambios).filter(([id, rol]) => (usuarios ?? []).find((u) => u.id === Number(id))?.rol !== rol),
   )
@@ -61,9 +64,14 @@ function Usuarios() {
         titulo="Usuarios y permisos"
         subtitulo="Revisá las cuentas registradas y asigná el rol de cada una."
         acciones={
-          <Link to="/panel/administradores" className="boton boton-claro">
-            + Crear administrador
-          </Link>
+          <>
+            <button type="button" className="boton boton-claro" onClick={actualizar} disabled={loading}>
+              ↻ Actualizar
+            </button>
+            <Link to="/panel/administradores" className="boton boton-claro">
+              + Crear administrador
+            </Link>
+          </>
         }
       >
         <Link to="/panel">← Volver al panel</Link>

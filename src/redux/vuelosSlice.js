@@ -2,23 +2,33 @@ import { createAsyncThunk, createSlice } from '@reduxjs/toolkit'
 import { consultasDeBusqueda } from '../utils/busqueda'
 import { asientosDe, estaOperativo } from '../utils/vuelos'
 import { clienteApi } from './conexion'
+import { logout, vencerSesion } from './usuarioSlice'
 
 const POR_PAGINA_PANEL = 20
 
-// Imagen de una foto lista para un <img>
 const pedirImagen = async (fotoId) => {
   const { data: imagen } = await clienteApi.get(`/api/fotos/${fotoId}`)
   return `data:${imagen.tipo};base64,${imagen.file}`
 }
 
-// Foto de portada de un vuelo (la primera de su lista); null si no tiene fotos
 const pedirPortada = async (vueloId) => {
   const { data: fotos } = await clienteApi.get('/api/fotos', { params: { vueloId } })
   return fotos.length === 0 ? null : pedirImagen(fotos[0].id)
 }
 
-// Después de cambiar las clases del vuelo actual, su fila del panel y los asientos del resumen quedan al día
-// con lo que respondió el back, sin volver a pedir el panel
+// Al salir se borra lo del usuario; lo público (inicio, portadas, búsqueda) queda
+const limpiarSesion = (state) => {
+  state.vueloActual = null
+  state.fotosVuelo = { vueloId: null, lista: [] }
+  state.descuentosVuelo = { vueloId: null, lista: [] }
+  state.mapaAsientos = { disponibilidadId: null, datos: null }
+  state.vuelosPanel = { pagina: 0, texto: '', datos: null }
+  state.resumenPanel = null
+  state.vueloGuardado = null
+  state.error = null
+}
+
+// Actualiza la fila del panel después de cambiar las clases
 const actualizarFilaDelPanel = (state) => {
   const lista = state.vuelosPanel.datos?.content
   const indice = lista ? lista.findIndex((vuelo) => vuelo.id === state.vueloActual.id) : -1
@@ -32,7 +42,6 @@ const actualizarFilaDelPanel = (state) => {
   lista[indice] = state.vueloActual
 }
 
-// La foto que se acaba de subir se muestra con el archivo que eligió el administrador, sin pedirla de nuevo
 const leerArchivo = (archivo) =>
   new Promise((resolve) => {
     const lector = new FileReader()
@@ -40,13 +49,11 @@ const leerArchivo = (archivo) =>
     lector.readAsDataURL(archivo)
   })
 
-// Inicio: los vuelos que se pueden comprar hoy
 export const fetchVuelosDestacados = createAsyncThunk('vuelos/fetchVuelosDestacados', async () => {
   const { data } = await clienteApi.get('/api/vuelos', { params: { page: 0, size: 60 } })
   return data.content.filter((vuelo) => estaOperativo(vuelo) && vuelo.hayStock)
 })
 
-// Portadas de varios vuelos a la vez. Si a un vuelo no se le puede pedir la foto, queda en null y la página se muestra igual
 export const fetchPortadas = createAsyncThunk('vuelos/fetchPortadas', async (vueloIds) => {
   const unicos = [...new Set(vueloIds)]
   const respuestas = await Promise.allSettled(unicos.map((id) => pedirPortada(id)))
@@ -57,7 +64,7 @@ export const fetchPortadas = createAsyncThunk('vuelos/fetchPortadas', async (vue
   return portadas
 })
 
-// Búsqueda de vuelos: la consulta es el texto de la URL. Si el viaje es de ida y vuelta se piden los dos tramos
+// Si es ida y vuelta se piden los dos tramos
 export const fetchBusqueda = createAsyncThunk('vuelos/fetchBusqueda', async (consulta) => {
   const tramos = consultasDeBusqueda(consulta)
   const { data: ida } = await clienteApi.get('/api/vuelos', { params: tramos.ida })
@@ -73,7 +80,6 @@ export const fetchVuelo = createAsyncThunk('vuelos/fetchVuelo', async (id) => {
   return data
 })
 
-// Fotos de un vuelo: cada una trae sus datos y su imagen. La primera es la portada
 export const fetchFotosVuelo = createAsyncThunk('vuelos/fetchFotosVuelo', async (vueloId) => {
   const { data: fotos } = await clienteApi.get('/api/fotos', { params: { vueloId } })
   const imagenes = await Promise.all(fotos.map((foto) => pedirImagen(foto.id)))
@@ -85,13 +91,11 @@ export const fetchDescuentosVuelo = createAsyncThunk('vuelos/fetchDescuentosVuel
   return { vueloId, lista: data }
 })
 
-// Mapa de asientos de una clase del vuelo
 export const fetchMapaAsientos = createAsyncThunk('vuelos/fetchMapaAsientos', async (disponibilidadId) => {
   const { data } = await clienteApi.get(`/api/disponibilidades/${disponibilidadId}/asientos`)
   return { disponibilidadId, datos: data }
 })
 
-// Panel del administrador
 export const fetchResumenPanel = createAsyncThunk('vuelos/fetchResumenPanel', async () => {
   const { data } = await clienteApi.get('/api/vuelos/resumen')
   return data
@@ -109,7 +113,7 @@ export const crearVuelo = createAsyncThunk('vuelos/crearVuelo', async (vuelo) =>
   return data
 })
 
-// El id va solo en la URL: lo que se manda en el cuerpo son los datos que el administrador puede editar
+// El id va solo en la URL
 export const editarVuelo = createAsyncThunk('vuelos/editarVuelo', async ({ id, vuelo }) => {
   const { data } = await clienteApi.put(`/api/vuelos/${id}`, vuelo)
   return data
@@ -138,7 +142,6 @@ export const crearDescuento = createAsyncThunk('vuelos/crearDescuento', async ({
   return data
 })
 
-// Pausa el descuento si estaba activo y lo activa si estaba pausado
 export const alternarDescuento = createAsyncThunk('vuelos/alternarDescuento', async ({ vueloId, descuento }) => {
   const { data } = await clienteApi.put(`/api/descuentos/${descuento.id}`, {
     vueloId,
@@ -187,7 +190,7 @@ export const eliminarDisponibilidad = createAsyncThunk('vuelos/eliminarDisponibi
 const vuelosSlice = createSlice({
   name: 'vuelos',
   initialState: {
-    // null = todavía no se pidieron: Inicio y el carrito vacío los piden una sola vez
+    // null = todavía no se pidieron
     vuelosDestacados: null,
     portadas: {},
     resultadoBusqueda: null,
@@ -204,7 +207,6 @@ const vuelosSlice = createSlice({
     error: null,
   },
   reducers: {
-    // Al abrir un formulario o al terminar de usar el vuelo guardado: se borra el resultado y el error de la vez anterior
     reiniciarGuardado: (state) => {
       state.vueloGuardado = null
       state.error = null
@@ -310,8 +312,7 @@ const vuelosSlice = createSlice({
         state.guardando = true
         state.error = null
       })
-      // El vuelo nuevo ya queda como vuelo actual, sin fotos ni descuentos: la pantalla de gestión no lo pide de nuevo.
-      // En el panel suma un vuelo; en qué página cae lo decide el back, así que esa lista se pide al volver al panel
+      // En qué página cae el vuelo nuevo lo decide el back: el panel se pide al volver
       .addCase(crearVuelo.fulfilled, (state, action) => {
         state.guardando = false
         state.vueloGuardado = action.payload
@@ -331,7 +332,6 @@ const vuelosSlice = createSlice({
         state.guardando = true
         state.error = null
       })
-      // El backend devuelve el vuelo ya editado: reemplaza al que hubiera en el panel o en el detalle, sin volver a pedirlo
       .addCase(editarVuelo.fulfilled, (state, action) => {
         state.guardando = false
         state.vueloGuardado = action.payload
@@ -351,7 +351,6 @@ const vuelosSlice = createSlice({
       .addCase(cambiarEstadoVuelo.pending, (state) => {
         state.error = null
       })
-      // El backend devuelve el nuevo estado: se actualiza la lista y los totales del panel sin volver a pedirlos
       .addCase(cambiarEstadoVuelo.fulfilled, (state, action) => {
         const { id, estado } = action.payload
         const lista = state.vuelosPanel.datos.content
@@ -481,6 +480,9 @@ const vuelosSlice = createSlice({
         state.guardando = false
         state.error = action.error.message
       })
+      .addCase(logout.fulfilled, limpiarSesion)
+      .addCase(logout.rejected, limpiarSesion)
+      .addCase(vencerSesion, limpiarSesion)
   },
 })
 
