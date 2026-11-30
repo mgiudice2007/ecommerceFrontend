@@ -1,9 +1,6 @@
 import CamaraQr from './CamaraQr'
 import './FormCodigo.css'
 
-// Lector de la puerta de embarque: el codigo que se escribe, la busqueda y si la camara esta prendida
-// viven en la vista. Mientras busca, una linea de escaner recorre el recuadro del QR; con la camara
-// prendida, el recuadro muestra la camara y lee el QR del pase.
 function FormCodigo({ codigo, buscando, camara, onCambiar, onBuscar, onAbrirCamara, onCerrarCamara, onEscanear, onErrorCamara }) {
   const buscar = (e) => {
     e.preventDefault()

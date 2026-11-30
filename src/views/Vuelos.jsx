@@ -31,7 +31,6 @@ function Vuelos() {
   const { aeropuertos } = useSelector((state) => state.catalogo)
   const { resultadoBusqueda, loading, error: errorBusqueda } = useSelector((state) => state.vuelos)
 
-  // El resultado guardado en el store es de la búsqueda que se hizo antes; hasta que llegue el de esta, se espera
   const esDeEstaBusqueda = resultadoBusqueda?.consulta === busqueda
   const cargando = loading || (!esDeEstaBusqueda && !errorBusqueda)
   const resultado = !cargando && esDeEstaBusqueda ? resultadoBusqueda : null
@@ -42,7 +41,7 @@ function Vuelos() {
     precioMax: searchParams.get('precioMax') ?? '',
   })
 
-  // Cada búsqueda nueva se pide al back; volver a la misma (por ejemplo, desde el detalle de un vuelo) no la repite
+  // Volver a la misma búsqueda no la repite
   useEffect(() => {
     if (!esDeEstaBusqueda && consultasDeBusqueda(busqueda)) {
       dispatch(fetchBusqueda(busqueda))

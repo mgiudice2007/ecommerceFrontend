@@ -6,7 +6,6 @@ import { REGLA_NOMBRE, REGLA_USUARIO } from '../../utils/validaciones'
 
 const FORM_VACIO = { nombre: '', apellido: '', username: '', mail: '', password: '' }
 
-// Alta de un administrador: el padre lo reinicia (key) cuando el backend confirma que se creó
 function FormAdministrador() {
   const dispatch = useDispatch()
   const { guardando, error } = useSelector((state) => state.usuario)

@@ -1,5 +1,3 @@
-/* Cada pasaje del carrito es un pase de abordar con talon a la derecha.
-   La sombra va en .pase-item porque la mascara de las muescas la cortaria. */
 .pase-item {
   --talon: 190px;
   filter: drop-shadow(0 10px 22px rgba(4, 30, 66, 0.12));

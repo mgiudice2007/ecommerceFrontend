@@ -21,7 +21,6 @@ function Registro() {
   const { registrado, sesion, guardando: cargando, error: errorDelBackend } = useSelector((state) => state.usuario)
 
   const [formData, setFormData] = useState(FORM_VACIO)
-  // Avisos del formulario (contraseñas distintas): lo que responde el backend sale de `errorDelBackend`
   const [problema, setProblema] = useState('')
   const error = problema || errorDelBackend
 
@@ -34,12 +33,10 @@ function Registro() {
     setFormData({ ...formData, [e.target.name]: e.target.value })
   }
 
-  // Con sesión iniciada no hay nada que registrar
   if (sesion) {
     return <Navigate to="/" replace />
   }
 
-  // Cuando el back confirma el registro, se va al login con el usuario ya escrito
   if (registrado) {
     return <Navigate to="/login" state={{ registrado: formData.username.trim() }} replace />
   }

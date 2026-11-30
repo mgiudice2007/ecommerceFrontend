@@ -8,7 +8,7 @@ export const TIPOS_DOCUMENTO = [
 
 const ORDEN_TIPOS = ['ADULTO', 'NINO', 'BEBE']
 
-// Como en las aerolíneas: bebé hasta 1 año, niño de 2 a 11 y adulto desde los 12 (en la fecha del vuelo)
+// Bebé hasta 1 año, niño de 2 a 11 y adulto desde 12
 const EDADES = {
   BEBE: { desde: 0, hasta: 1, texto: 'hasta 1 año' },
   NINO: { desde: 2, hasta: 11, texto: 'de 2 a 11 años' },
@@ -19,8 +19,7 @@ const SOLO_LETRAS = /^\p{L}[\p{L}' -]*$/u
 const DNI = /^\d{7,8}$/
 const PASAPORTE = /^[A-Za-z0-9]{6,12}$/
 
-// Una persona por lugar de cada tipo: con 2 adultos en la ida y 2 en la vuelta son las mismas 2 personas,
-// así los datos se cargan una sola vez.
+// Son las mismas personas en la ida y en la vuelta: se cargan una vez
 export const armarPersonas = (items) =>
   ORDEN_TIPOS.flatMap((tipo) => {
     const cantidad = Math.max(0, ...items.filter((item) => item.tipoPasajero === tipo).map((item) => item.cantidad))
@@ -38,11 +37,9 @@ export const armarPersonas = (items) =>
 
 export const tituloPersona = (persona) => `${nombreTipo(persona.tipo)} ${persona.numero}`
 
-// Los vuelos del carrito en los que viaja esta persona
 export const vuelosDe = (persona, items) =>
   items.filter((item) => item.tipoPasajero === persona.tipo && item.cantidad >= persona.numero)
 
-// Lo que se manda al backend: una entrada por lugar, con el id del pasaje del carrito al que pertenece
 export const pedidoDePasajeros = (personas, items) =>
   items.flatMap((item) =>
     Array.from({ length: item.cantidad }, (_, i) => {
@@ -96,7 +93,6 @@ const validarDocumento = (persona) => {
   return ''
 }
 
-// { clave: { nombre, apellido, documento, fechaNacimiento } } con solo los campos que tienen problema
 export const validarPersonas = (personas, items) => {
   const errores = {}
   const vistos = {}

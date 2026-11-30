@@ -6,8 +6,8 @@ import { Provider } from 'react-redux'
 import { PersistGate } from 'redux-persist/integration/react'
 import { persistor, store } from './redux/store'
 
-// PersistGate espera a recuperar la sesión guardada antes de dibujar la app: así un F5 no manda al login.
-// Sin StrictMode: en desarrollo monta todo dos veces y cada pedido aparecería duplicado en Redux DevTools
+// PersistGate espera a recuperar la sesión, así F5 no te saca
+// Sin StrictMode para que no se dupliquen los pedidos
 createRoot(document.getElementById('root')).render(
   <Provider store={store}>
     <PersistGate loading={null} persistor={persistor}>

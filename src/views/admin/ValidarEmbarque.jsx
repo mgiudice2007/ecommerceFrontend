@@ -7,13 +7,11 @@ import ResultadoEmbarque from '../../components/embarque/ResultadoEmbarque'
 import Mensaje from '../../components/comunes/Mensaje'
 import { embarcarPasajero, fetchPase, limpiarPase } from '../../redux/embarqueSlice'
 
-// El administrador escanea el QR del pase con la cámara o escribe el código que está debajo,
-// y ve si el pasajero puede embarcar
 function ValidarEmbarque() {
   const dispatch = useDispatch()
   const { pase, loading, error } = useSelector((state) => state.embarque)
   const [codigo, setCodigo] = useState('')
-  // Para distinguir "lo acabo de embarcar" (verde) de "ya habia embarcado antes" (ambar)
+  // Para distinguir recién embarcado (verde) de embarcado antes (ámbar)
   const [recienEmbarcado, setRecienEmbarcado] = useState(false)
   const [camara, setCamara] = useState(false)
   const [avisoCamara, setAvisoCamara] = useState('')
@@ -37,7 +35,6 @@ function ValidarEmbarque() {
     setCamara(true)
   }
 
-  // Lo que lee la cámara es el código del pase: se apaga la cámara y se busca como si se hubiera escrito
   const escanear = (leido) => {
     setCamara(false)
     setCodigo(leido.trim())

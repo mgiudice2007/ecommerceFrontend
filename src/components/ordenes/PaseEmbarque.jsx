@@ -4,8 +4,7 @@ import { nombreTipo } from '../../utils/pasajeros'
 import CodigoQr from './CodigoQr'
 import './PaseEmbarque.css'
 
-// Datos que el backend no guarda: se calculan a partir del vuelo para que el pase se vea
-// completo, y siempre dan lo mismo para el mismo vuelo
+// Datos de adorno que el back no guarda: salen del vuelo y siempre dan lo mismo
 const puertaDe = (vueloId) => `${'ABC'[vueloId % 3]}${10 + ((vueloId * 7) % 30)}`
 const horaEmbarque = (fechaSalida) => new Date(new Date(fechaSalida).getTime() - 40 * 60000)
 const zonaDe = (claseNombre = '') => {
@@ -30,19 +29,14 @@ function Dato({ rotulo, children, clase = '' }) {
   )
 }
 
-// La tarjeta de embarque de una persona en un vuelo. El QR es el codigo de embarque real
-// (el que escanea el admin en Validar embarque). Si la compra esta cancelada, el pase queda
-// anulado: no muestra el QR y le cae un sello.
 function PaseEmbarque({ pasaje, item, anulado }) {
   const { aeropuertos } = useSelector((state) => state.catalogo)
-  // El back manda el codigo del aeropuerto de cada tramo (Buenos Aires puede ser EZE o AEP).
-  // Si una compra vieja no lo trae, se busca por la ciudad en el catalogo
+  // Las compras viejas no traen el código del aeropuerto: se busca por la ciudad
   const iataDe = (ciudad) => aeropuertos.find((a) => a.ciudad === ciudad)?.codigoIata
   const origenIata = item.origenIata ?? iataDe(item.origen)
   const destinoIata = item.destinoIata ?? iataDe(item.destino)
   const asiento = pasaje.asiento ?? '—'
   const documento = `${pasaje.tipoDocumento === 'PASAPORTE' ? 'Pasaporte' : 'DNI'} ${pasaje.documento}`
-  // Si se llega otro dia, la hora de llegada lleva un "+1" chiquito como en los pases reales
   const diasDespues = diasHastaLlegada(item.fechaSalida, item.fechaLlegada)
 
   return (
@@ -66,7 +60,6 @@ function PaseEmbarque({ pasaje, item, anulado }) {
           </header>
 
           <div className="pase-datos">
-            {/* Grilla de 6 columnas en 3 filas, para que el pase mantenga la proporcion de una tarjeta real */}
             <Dato rotulo="Pasajero" clase="pase-dato-ancho pase-dato-pasajero">
               {pasaje.nombre} {pasaje.apellido}
             </Dato>

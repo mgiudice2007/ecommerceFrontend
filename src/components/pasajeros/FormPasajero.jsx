@@ -3,7 +3,6 @@ import { hoy } from '../../utils/formato'
 import CampoFecha from '../CampoFecha'
 import Campo from '../comunes/Campo'
 
-// Los datos de una persona que viaja. No guarda nada: avisa cada cambio con onCambiar(clave, campo, valor).
 function FormPasajero({ persona, vuelos, errores, onCambiar }) {
   const id = (campo) => `${persona.clave}-${campo}`
   const cambiar = (e) => onCambiar(persona.clave, e.target.name, e.target.value)

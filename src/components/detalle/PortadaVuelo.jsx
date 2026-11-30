@@ -6,7 +6,7 @@ import { fotoDelDestino } from '../../utils/fotosDestino'
 
 function PortadaVuelo({ vuelo, imagen }) {
   const descuento = textoDescuento(vuelo)
-  // Si el vuelo no tiene fotos propias, se usa la foto del destino
+  // Si el vuelo no tiene fotos, usamos la del destino
   const foto = imagen || fotoDelDestino(vuelo.destinoIata, vuelo.destinoCiudad)
   const fondo = foto ? { backgroundImage: `url("${foto}")` } : undefined
 
@@ -31,7 +31,6 @@ function PortadaVuelo({ vuelo, imagen }) {
           Vuelo {vuelo.numeroVuelo} · Directo · {duracion(vuelo.duracionMinutos)} · {fechaLarga(vuelo.fechaSalida)}
         </p>
 
-        {/* Ventanilla del avion: se ve el destino y la persiana sube sola al entrar */}
         <div className="ventanilla" aria-hidden="true">
           <div className="ventanilla-vista" style={fondo} />
           <span className="ventanilla-persiana" />

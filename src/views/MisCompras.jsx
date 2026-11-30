@@ -16,12 +16,11 @@ import './MisCompras.css'
 function MisCompras() {
   const dispatch = useDispatch()
   const { ordenes, guardando, error } = useSelector((state) => state.ordenes)
-  // Qué compra se está cancelando y cuál espera la confirmación: solo importan a esta pantalla
   const [cancelandoId, setCancelandoId] = useState(null)
   const [aCancelar, setACancelar] = useState(null)
   const portadas = usePortadas((ordenes ?? []).map((orden) => orden.items[0].vueloId))
 
-  // Las compras se piden una sola vez: pagar y cancelar ya actualizan la lista con la respuesta del back
+  // Se piden una sola vez: pagar y cancelar actualizan la lista
   useEffect(() => {
     if (!ordenes) {
       dispatch(fetchOrdenes())

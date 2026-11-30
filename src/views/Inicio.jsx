@@ -24,7 +24,7 @@ function Inicio() {
 
   const [region, setRegion] = useState(REGIONES[0].categoria)
 
-  // Los vuelos y sus portadas se piden una sola vez: volver al inicio no los pide de nuevo
+  // Se piden una sola vez: volver al inicio no repite el pedido
   useEffect(() => {
     if (!vuelosDestacados) {
       dispatch(fetchVuelosDestacados())

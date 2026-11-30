@@ -3,7 +3,6 @@
   padding: 40px 0 92px;
   color: #fff;
   overflow: hidden;
-  /* Foto del ala con un velo azul noche y un brillo naranja de atardecer abajo a la derecha */
   background:
     radial-gradient(ellipse at 88% 120%, rgba(255, 122, 47, 0.5), transparent 50%),
     linear-gradient(100deg, rgba(4, 30, 66, 0.97) 0%, rgba(4, 30, 66, 0.88) 45%, rgba(4, 30, 66, 0.6) 100%),
@@ -12,7 +11,6 @@
   isolation: isolate;
 }
 
-/* Ruta de vuelo punteada de adorno (solo en los encabezados sin foto propia) */
 .encabezado-pagina:not(.con-imagen)::after {
   content: '';
   position: absolute;

@@ -18,8 +18,7 @@ function DetalleOrden() {
     (state) => state.ordenes,
   )
 
-  // La orden se busca primero en el store (la última que se abrió o la lista de Mis compras); solo si no está
-  // (por ejemplo, con F5 en esta página) se le pide al back
+  // Solo se pide si no está en el store (por ejemplo, con F5)
   const orden =
     (ordenActual?.id === Number(id) ? ordenActual : null) ?? ordenes?.find((o) => o.id === Number(id)) ?? null
   const [preguntando, setPreguntando] = useState(false)

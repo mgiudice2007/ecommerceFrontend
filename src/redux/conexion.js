@@ -14,17 +14,15 @@ const mensajeDeError = (data, status) => {
   return 'Ocurrió un error inesperado'
 }
 
-// Un solo cliente para todos los slices: la URL base, el token y los errores se resuelven acá y no en cada llamada
 export const clienteApi = axios.create({ baseURL: BASE_URL })
 
-// El token de la sesión vive en el store (slice `usuario`); store.js se lo pasa a este módulo cada vez que cambia
+// store.js nos pasa el token cada vez que cambia
 let token = null
 
 export const fijarToken = (nuevoToken) => {
   token = nuevoToken
 }
 
-// Antes de cada pedido agrega el JWT si hay sesión
 clienteApi.interceptors.request.use((config) => {
   if (token) {
     config.headers.Authorization = `Bearer ${token}`
@@ -32,15 +30,14 @@ clienteApi.interceptors.request.use((config) => {
   return config
 })
 
-// Si un pedido falla, el error trae el mensaje del backend: así el slice lo guarda con action.error.message
+// Deja el mensaje del back en action.error.message
 clienteApi.interceptors.response.use(
   (response) => response,
   async (error) => {
     let datos = error.response?.data
-    // Los pedidos de archivos (el PDF) reciben el error como Blob: adentro viene el JSON del backend
+    // El PDF trae el error como Blob
     if (datos instanceof Blob) {
       const texto = await datos.text()
-      // Si el back no mandó un JSON (respuesta vacía), el mensaje sale del código de estado
       datos = texto.startsWith('{') ? JSON.parse(texto) : null
     }
     const mensaje = error.response

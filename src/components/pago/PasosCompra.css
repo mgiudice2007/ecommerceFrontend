@@ -57,7 +57,6 @@
   color: var(--texto);
 }
 
-/* El paso actual es el avion: naranja, con un anillo que late */
 .pasos-compra .paso-actual span {
   position: relative;
   background: var(--degradado-atardecer);

@@ -1,4 +1,3 @@
-// Parametros de la URL que describen el viaje que se esta armando (ida y vuelta).
 const copiar = (desde, hacia, claves) => {
   for (const clave of claves) {
     if (desde.get(clave)) hacia.set(clave, desde.get(clave))
@@ -19,7 +18,6 @@ export const urlParaElegirVuelta = (searchParams, pasajeros) => {
   return `/vuelos?${params.toString()}`
 }
 
-// Vuelve al mismo vuelo (con lo ya elegido) despues de iniciar sesion.
 export const urlTrasLogin = (ruta, searchParams, pasajeros, claseId, asientos) => {
   const params = new URLSearchParams()
   pasajerosEnUrl(params, pasajeros)

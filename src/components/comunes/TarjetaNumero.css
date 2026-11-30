@@ -5,8 +5,6 @@
   margin-bottom: 24px;
 }
 
-/* Cada numero es una pantalla de radar de la torre de control: fondo oscuro,
-   anillos, un haz que gira y el numero en ambar */
 .tarjeta-numero {
   position: relative;
   overflow: hidden;

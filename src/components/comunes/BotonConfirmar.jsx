@@ -1,12 +1,8 @@
 import { useId } from 'react'
 import './BotonConfirmar.css'
 
-// Botón de una acción que borra algo: el primer clic no borra, abre una burbuja flotante "¿Seguro? Sí / No"
-// pegada al botón. La burbuja usa el atributo `popover` de HTML: el navegador la abre y la cierra solo
-// (con el botón, con Escape o tocando afuera) y la dibuja por encima de todo, así que no corre la fila ni
-// la recorta una tabla o una tarjeta. No hace falta estado ni tocar el DOM.
+// Pide confirmación antes de borrar. Usa popover de HTML, así no tocamos el DOM
 function BotonConfirmar({ texto, textoConfirmar = 'Sí, eliminar', className = 'boton boton-peligro', disabled = false, onConfirmar }) {
-  // useId da un id único por botón; el "ancla" de CSS necesita un nombre que empiece con --
   const id = useId()
   const ancla = `--confirmar-${id.replace(/[^a-zA-Z0-9_-]/g, '')}`
 

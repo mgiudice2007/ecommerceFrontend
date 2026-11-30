@@ -3,7 +3,7 @@ import { leerToken } from '../utils/token'
 import { clienteApi } from './conexion'
 import { cancelarOrden, confirmarCompra } from './ordenesSlice'
 
-// Sesión y usuarios van juntos: quién está logueado, su perfil y la administración de cuentas
+// Auth y usuarios van juntos: el token es del usuario
 export const login = createAsyncThunk('usuario/login', async (credenciales) => {
   const { data } = await clienteApi.post('/api/auth/login', credenciales)
   return data
@@ -45,16 +45,14 @@ export const cambiarRol = createAsyncThunk('usuario/cambiarRol', async ({ id, ro
 })
 
 const initialState = {
-  // token, sesion y perfil los guarda redux-persist en sessionStorage (ver store.js): sobreviven a F5
+  // Estos tres los guarda redux-persist
   token: null,
   sesion: null,
   perfil: null,
   usuarios: null,
-  // Verdadero desde que el backend confirma el registro hasta que la vista lo consume para iniciar sesión
   registrado: false,
-  // Cantidad de administradores creados: sirve para vaciar el formulario cuando se crea uno
+  // Sirve para vaciar el formulario cuando se crea uno
   administradoresCreados: 0,
-  // Verdadero cuando la sesión se cerró porque venció el token: el login muestra el aviso
   sesionVencida: false,
   loading: false,
   guardando: false,
@@ -71,7 +69,7 @@ const usuarioSlice = createSlice({
     reiniciarRegistrado: (state) => {
       state.registrado = false
     },
-    // El token venció: se cierra la sesión sin avisarle al backend
+    // Venció el token: se cierra sin avisarle al back
     vencerSesion: () => ({ ...initialState, sesionVencida: true }),
   },
   extraReducers: (builder) => {
@@ -93,7 +91,7 @@ const usuarioSlice = createSlice({
       .addCase(logout.pending, (state) => {
         state.guardando = true
       })
-      // Si el backend no responde igual se cierra la sesión en el navegador
+      // Aunque el back no responda, se cierra igual
       .addCase(logout.fulfilled, () => initialState)
       .addCase(logout.rejected, () => initialState)
       .addCase(registrarUsuario.pending, (state) => {
@@ -168,8 +166,7 @@ const usuarioSlice = createSlice({
         state.guardando = false
         state.error = action.error.message
       })
-      // La orden que devuelve el back trae las millas que se usaron y las que se ganaron: con eso se actualiza
-      // el saldo del perfil sin volver a pedirlo (es la misma cuenta que hace el back)
+      // La misma cuenta de millas que hace el back, sin volver a pedir el perfil
       .addCase(confirmarCompra.fulfilled, (state, action) => {
         if (state.perfil) {
           state.perfil.millas = state.perfil.millas - action.payload.millasUsadas + action.payload.millasGanadas

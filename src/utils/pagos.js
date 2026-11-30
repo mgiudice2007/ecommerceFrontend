@@ -16,7 +16,7 @@ export const DATOS_TRANSFERENCIA = {
 
 export const TARJETA_INICIAL = { numero: '', titular: '', vencimiento: '', codigo: '', cuotas: '1' }
 
-// Tarjeta de prueba para la demo: pasa todas las validaciones (Luhn incluido) y vence lejos.
+// Tarjeta de prueba para la demo
 export const TARJETA_DEMO = { numero: '4242 4242 4242 4242', titular: 'Juan Perez', vencimiento: '12/30', codigo: '123' }
 
 export const esTarjeta = (medio) => medio === 'TARJETA_CREDITO' || medio === 'TARJETA_DEBITO'
@@ -26,7 +26,6 @@ export const nombreMedioPago = (medio) => {
   return MEDIOS_PAGO.find((m) => m.id === medio)?.nombre ?? ''
 }
 
-// "Tarjeta de crédito terminada en 4242", "Transferencia"... Las compras viejas no tienen medio.
 export const textoMedioPago = (orden) => {
   if (!orden.medioPago) return ''
   const nombre = nombreMedioPago(orden.medioPago)
@@ -45,7 +44,6 @@ export const formatearVencimiento = (texto) => {
   return digitos.length > 2 ? `${digitos.slice(0, 2)}/${digitos.slice(2)}` : digitos
 }
 
-// Escribir en un campo de la tarjeta: cada uno acepta solo lo que le corresponde.
 export const formatearCampoTarjeta = (nombre, valor) => {
   if (nombre === 'numero') return formatearNumeroTarjeta(valor)
   if (nombre === 'vencimiento') return formatearVencimiento(valor)
@@ -55,7 +53,7 @@ export const formatearCampoTarjeta = (nombre, valor) => {
 
 export const ultimosCuatro = (numero) => soloDigitos(numero).slice(-4)
 
-// Algoritmo de Luhn: el que usan todas las tarjetas para detectar un numero mal tipeado.
+// Algoritmo de Luhn para detectar números mal tipeados
 const pasaLuhn = (numero) => {
   let suma = 0
   numero
@@ -79,7 +77,6 @@ const vencimientoVencido = (vencimiento) => {
   return anio < ahora.getFullYear() || (anio === ahora.getFullYear() && mes < ahora.getMonth() + 1)
 }
 
-// Devuelve un objeto con un mensaje por cada campo que esta mal. Vacio = la tarjeta es valida.
 export const validarTarjeta = (tarjeta) => {
   const errores = {}
   const numero = soloDigitos(tarjeta.numero)

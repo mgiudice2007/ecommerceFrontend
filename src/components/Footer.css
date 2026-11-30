@@ -6,8 +6,6 @@
   color: rgba(255, 255, 255, 0.72);
 }
 
-/* Arriba del footer hay una pista de aterrizaje: asfalto, linea central
-   que corre y luces de borde que se prenden en secuencia */
 .footer::before {
   content: '';
   position: absolute;

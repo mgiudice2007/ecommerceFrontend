@@ -1,4 +1,3 @@
-/* Cartel oscuro de aeropuerto con el 404 en paletas y un avion dando vueltas */
 .vuelo-perdido {
   position: relative;
   overflow: hidden;
@@ -52,7 +51,6 @@
   color: rgba(255, 255, 255, 0.65);
 }
 
-/* El avion perdido da vueltas en una orbita punteada, arriba a la derecha */
 .vuelo-perdido-orbita {
   position: absolute;
   top: 28px;

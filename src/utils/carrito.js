@@ -1,6 +1,5 @@
 import { millas } from './formato'
 
-// Numeros de los vuelos que tienen menores pero ningun adulto en el carrito.
 export const vuelosSinAdulto = (items) => {
   const numeros = []
   items.forEach((item) => {
@@ -12,7 +11,6 @@ export const vuelosSinAdulto = (items) => {
   return numeros
 }
 
-// Cuanto se paga y cuanto se suma segun las millas que el usuario quiere usar.
 export const calcularMillas = (carrito, usarMillas, millasElegidas) => {
   const maximo = Math.min(carrito.millasDisponibles, Math.floor(carrito.total / carrito.valorMilla))
   const escritas = Number(millasElegidas) || 0

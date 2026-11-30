@@ -17,9 +17,7 @@ import salta from '../assets/destinos/salta.jpg'
 import santiago from '../assets/destinos/santiago.jpg'
 import ushuaia from '../assets/destinos/ushuaia.jpg'
 
-// Foto de respaldo de cada destino (las mismas fotos de ejemplo que usa el seeder del back).
-// Se usa cuando el vuelo no tiene fotos propias: el seeder solo le carga foto a algunos vuelos
-// para que la base no pese de mas. Si el admin le sube una foto al vuelo, se muestra esa.
+// Fotos de respaldo: el seeder no le carga foto a todos los vuelos
 const POR_CODIGO = {
   EZE: buenosaires,
   AEP: buenosaires,
@@ -42,7 +40,6 @@ const POR_CODIGO = {
   FCO: roma,
 }
 
-// Algunas pantallas (las compras) solo tienen el nombre de la ciudad
 const POR_CIUDAD = {
   'Buenos Aires': buenosaires,
   Bariloche: bariloche,

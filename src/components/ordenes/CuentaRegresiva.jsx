@@ -5,7 +5,6 @@ import './CuentaRegresiva.css'
 
 const dosDigitos = (n) => String(n).padStart(2, '0')
 
-// Cuanto falta, separado en dias, horas, minutos y segundos
 const partesQueFaltan = (milisegundos) => {
   const segundos = Math.max(0, Math.floor(milisegundos / 1000))
   return {
@@ -16,9 +15,7 @@ const partesQueFaltan = (milisegundos) => {
   }
 }
 
-// Cartel con la cuenta regresiva para el proximo vuelo. Cuando un numero cambia, entra
-// deslizandose suave desde abajo (la key nueva hace que React lo monte de nuevo y la
-// animacion CSS arranque otra vez).
+// Con la key nueva cada número vuelve a animarse
 function CuentaRegresiva({ proximo }) {
   const [ahora, setAhora] = useState(() => Date.now())
 

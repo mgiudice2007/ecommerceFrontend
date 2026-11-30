@@ -1,5 +1,3 @@
-/* Burbuja "¿Seguro? No / Sí" que flota sobre el botón. Al ser un popover se dibuja encima de todo
-   (no la recorta ni la corre la tabla o la tarjeta de la foto). */
 .boton-confirmar {
   display: none;
   margin: 0;
@@ -11,7 +9,6 @@
   color: var(--texto);
   font-size: 13px;
   font-weight: 600;
-  /* En el DOM queda dentro de la celda o la tarjeta: que no herede su alineación */
   text-align: left;
 }
 
@@ -22,8 +19,6 @@
   animation: confirmar-aparecer 0.15s ease-out;
 }
 
-/* Si el navegador sabe anclar (Chrome, Edge), la burbuja queda justo arriba del botón y, si no entra
-   arriba, se da vuelta y va abajo. Si no sabe, queda centrada en la pantalla: igual se ve. */
 @supports (position-area: top) {
   .boton-confirmar {
     position-area: top span-left;

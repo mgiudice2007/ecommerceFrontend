@@ -55,7 +55,6 @@
   font-weight: 600;
 }
 
-/* Un tramo que ya salio queda apagado y dice "Ya volo" en vez de la hora */
 .compra-vuelos li.tramo-volado {
   opacity: 0.5;
 }
@@ -69,7 +68,6 @@
   font-weight: 800;
 }
 
-/* Los viajes que ya se hicieron quedan mas apagados y con borde azul */
 .compra-realizada {
   border-left-color: var(--azul);
 }
@@ -83,7 +81,6 @@
   color: var(--texto-suave);
 }
 
-/* Los tramos van en una franja punteada, como los cupones de un pasaje */
 .compra-vuelos {
   display: flex;
   flex-direction: column;
@@ -147,7 +144,6 @@
   border-left-color: #c9d6e6;
 }
 
-/* A las compras canceladas les cae un sello grande cruzado */
 .compra-cancelada::after {
   content: 'Cancelada';
   position: absolute;

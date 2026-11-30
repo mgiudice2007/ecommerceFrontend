@@ -12,24 +12,22 @@ export const fetchOrden = createAsyncThunk('ordenes/fetchOrden', async (id) => {
   return data
 })
 
-// Antes de pasar al pago el back revisa los pasajeros (por ejemplo, que nadie tenga ya un pasaje en ese vuelo)
+// El back revisa los pasajeros antes del pago
 export const validarPasajeros = createAsyncThunk('ordenes/validarPasajeros', async (pasajeros) => {
   await clienteApi.post('/api/carrito/pasajeros/validar', { pasajeros })
 })
 
-// El pago: el backend devuelve la orden ya creada
 export const confirmarCompra = createAsyncThunk('ordenes/confirmarCompra', async (pedido) => {
   const { data } = await clienteApi.post('/api/carrito/checkout', pedido)
   return data
 })
 
-// El backend devuelve la orden ya cancelada
 export const cancelarOrden = createAsyncThunk('ordenes/cancelarOrden', async (id) => {
   const { data } = await clienteApi.post(`/api/ordenes/${id}/cancelar`)
   return data
 })
 
-// El PDF llega como archivo (blob): el store guarda solo su dirección local (blob:...) para que la vista lo baje
+// Guardamos solo la dirección local del PDF
 export const descargarPdf = createAsyncThunk('ordenes/descargarPdf', async (id) => {
   const { data } = await clienteApi.get(`/api/ordenes/${id}/pdf`, { responseType: 'blob' })
   return { id, url: URL.createObjectURL(data) }
@@ -38,13 +36,11 @@ export const descargarPdf = createAsyncThunk('ordenes/descargarPdf', async (id) 
 const initialState = {
   ordenes: null,
   ordenActual: null,
-  // Id de la orden que se acaba de pagar, hasta que la vista lo consume para ir a la pantalla de compra exitosa
   ordenConfirmada: null,
-  // En el checkout: true cuando el back aprobó los pasajeros y se puede pasar al pago
+  // true cuando el back aprobó los pasajeros
   pasajerosValidados: false,
-  // Documento que el back rechazó porque esa persona ya tiene un pasaje en el vuelo ({ tipoDocumento, documento })
+  // Documento que el back rechazó porque esa persona ya viaja en el vuelo
   documentoRechazado: null,
-  // PDF de la última orden que se pidió ({ id, url }): si se vuelve a la misma orden, se baja sin pedirlo de nuevo
   pdf: null,
   descargandoPdf: false,
   loading: false,
@@ -70,7 +66,6 @@ const ordenesSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
-      // Al salir de la sesión no queda nada de las compras del usuario anterior
       .addCase(logout.fulfilled, () => initialState)
       .addCase(logout.rejected, () => initialState)
       .addCase(vencerSesion, () => initialState)
@@ -107,8 +102,7 @@ const ordenesSlice = createSlice({
         state.guardando = false
         state.pasajerosValidados = true
       })
-      // El motivo lo muestra el slice de avisos; acá se guarda de quién es, para marcar su documento en rojo.
-      // El back lo nombra como "(DNI 30111222)", así que se busca entre los pasajeros que se mandaron
+      // El back lo nombra como "(DNI 30111222)": se busca para marcar su documento en rojo
       .addCase(validarPasajeros.rejected, (state, action) => {
         state.guardando = false
         const rechazado = action.meta.arg.find((pasajero) =>
@@ -122,7 +116,7 @@ const ordenesSlice = createSlice({
         state.guardando = true
         state.error = null
       })
-      // El back devuelve la orden creada: si la lista ya estaba cargada, la compra nueva va primera (es la más reciente)
+      // Si la lista ya estaba cargada, la compra nueva va primera
       .addCase(confirmarCompra.fulfilled, (state, action) => {
         state.guardando = false
         state.ordenActual = action.payload

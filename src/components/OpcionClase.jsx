@@ -1,7 +1,6 @@
 import { precio } from '../utils/formato'
 import './OpcionClase.css'
 
-// Cada clase embarca en una zona, como en el aeropuerto: Primera sube primero
 const zonaDe = (nombre = '') => {
   const clase = nombre.toLowerCase()
   if (clase.includes('primera')) return { numero: 1, tono: 'primera' }

@@ -16,10 +16,7 @@ import {
   subirFoto,
 } from './vuelosSlice'
 
-// Mensajes flotantes ("Se guardaron los cambios", "Cancelaste la compra", un pasajero repetido...). No llama al backend:
-// escucha cuando el back confirma una acción de otro slice (fulfilled) y agrega el aviso. Así ninguna vista
-// tiene que estar mirando el store para avisar. Cada aviso es { id, texto, enlace, error }: enlace puede ser null
-// y error indica si es un problema (se ve en rojo y dura más)
+// No llama al back: escucha los fulfilled de otros slices y agrega el aviso
 const agregar = (state, texto, enlace = null, error = false) => {
   state.ultimoId += 1
   state.lista = [...state.lista, { id: state.ultimoId, texto, enlace, error }]
@@ -41,7 +38,7 @@ const avisosSlice = createSlice({
       .addCase(agregarPasajes.fulfilled, (state, action) => {
         agregar(state, action.payload.aviso, { a: '/carrito', texto: 'Ir al carrito' })
       })
-      // Si el back rechaza a un pasajero (por ejemplo, ya tiene un pasaje en ese vuelo) se avisa con su motivo
+      // Si el back rechaza a un pasajero, se avisa con su motivo
       .addCase(validarPasajeros.rejected, (state, action) => {
         agregar(state, action.error.message, null, true)
       })
@@ -63,7 +60,6 @@ const avisosSlice = createSlice({
       .addCase(editarVuelo.fulfilled, (state, action) => {
         agregar(state, `Se guardaron los cambios del vuelo ${action.payload.numeroVuelo}.`)
       })
-      // Estos tres traen el mensaje del back en la respuesta
       .addCase(cambiarEstadoVuelo.fulfilled, (state, action) => {
         agregar(state, action.payload.mensaje)
       })

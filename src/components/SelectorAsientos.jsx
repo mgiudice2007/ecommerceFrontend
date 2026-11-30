@@ -4,18 +4,13 @@ import MinimapaAvion from './MinimapaAvion'
 import Cargando from './comunes/Cargando'
 import Mensaje from './comunes/Mensaje'
 
-// Filas que entran a la vista en el avion grande; las demas se ven scrolleando o con el minimapa
 const FILAS_VISIBLES = 9
 
 function SelectorAsientos({ mapa, error, grupo, onCambio, ocupado }) {
   const pasajeros = grupo.adultos + grupo.ninos
   const elegidos = grupo.asientos
-  // El avion grande: el minimapa lo scrollea a traves de esta referencia
   const avionGrande = useRef(null)
-  // La fila de letras: para saber si ya quedó fija arriba al scrollear
   const filaLetras = useRef(null)
-  // Que parte del avion grande se ve, como fraccion del total ({ inicio, alto }), y si las letras quedaron
-  // fijas arriba (ahi necesitan fondo para tapar las filas que pasan por debajo). Lo actualiza el scroll.
   const [ventana, setVentana] = useState(null)
 
   if (error) {
@@ -30,12 +25,9 @@ function SelectorAsientos({ mapa, error, grupo, onCambio, ocupado }) {
   const estaElegido = (codigo) => elegidos.includes(codigo)
   const estadoDe = (codigo) => (estaElegido(codigo) ? 'elegido' : estaOcupado(codigo) ? 'ocupado' : 'libre')
 
-  // Si la cabina entra entera (por ejemplo la ejecutiva), no hay scroll ni minimapa
   const conMinimapa = mapa.filas.length > FILAS_VISIBLES
-  // Solo la cabina de adelante (la que arranca en la fila 1) lleva la punta del avión;
-  // las de atrás, como la económica, se dibujan con la punta cuadrada
+  // Solo la primera cabina lleva la punta del avión
   const conNariz = mapa.filas[0]?.numero === 1
-  // Antes del primer scroll se calcula la franja con la cantidad de filas
   const ventanaActual = ventana ?? {
     inicio: 0,
     alto: Math.min(1, FILAS_VISIBLES / mapa.filas.length),
@@ -44,7 +36,6 @@ function SelectorAsientos({ mapa, error, grupo, onCambio, ocupado }) {
 
   const alScrollear = (e) => {
     const avion = e.currentTarget
-    // Las letras están fijas cuando ya subieron hasta el borde de arriba de la caja
     const distancia = filaLetras.current.getBoundingClientRect().top - avion.getBoundingClientRect().top
     setVentana({
       inicio: avion.scrollTop / avion.scrollHeight,
@@ -53,7 +44,6 @@ function SelectorAsientos({ mapa, error, grupo, onCambio, ocupado }) {
     })
   }
 
-  // Mueve el avion grande para que la franja arranque en `fraccion` (0 = adelante, 1 = atras)
   const mover = (fraccion, suave) => {
     const avion = avionGrande.current
     if (!avion) return
@@ -61,7 +51,6 @@ function SelectorAsientos({ mapa, error, grupo, onCambio, ocupado }) {
     avion.scrollTo({ top: tope * avion.scrollHeight, behavior: suave ? 'smooth' : 'auto' })
   }
 
-  // Lleva el avion grande hasta un asiento, dejándolo en el medio de la vista
   const irAAsiento = (codigo) => {
     const indice = mapa.filas.findIndex((fila) => fila.asientos.includes(codigo))
     mover((indice + 0.5) / mapa.filas.length - ventanaActual.alto / 2, true)
@@ -86,7 +75,6 @@ function SelectorAsientos({ mapa, error, grupo, onCambio, ocupado }) {
     if (libres.length === 0) return
     const alAzar = libres[Math.floor(Math.random() * libres.length)]
     onCambio([...elegidos, alAzar])
-    // El avion grande va adonde cayó, para que se vea qué asiento tocó
     irAAsiento(alAzar)
   }
 
@@ -120,7 +108,6 @@ function SelectorAsientos({ mapa, error, grupo, onCambio, ocupado }) {
           <li key={nombre}>
             <span>{nombre}</span>
             {elegidos[i] ? (
-              // Tocar el asiento elegido lleva el avion grande hasta él
               <button type="button" className="selector-asientos-ir" onClick={() => irAAsiento(elegidos[i])}>
                 {elegidos[i]}
               </button>
@@ -149,8 +136,6 @@ function SelectorAsientos({ mapa, error, grupo, onCambio, ocupado }) {
           />
         )}
 
-        {/* El avion grande tiene todas las filas: con muchas filas se scrollea la caja de afuera (asi la barra
-            queda separada del avion) y el minimapa lo acompaña */}
         <div
           id="mapa-asientos"
           ref={avionGrande}

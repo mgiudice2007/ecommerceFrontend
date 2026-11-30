@@ -1,8 +1,7 @@
 import { fotoDelDestino } from '../utils/fotosDestino'
 import './FotoVuelo.css'
 
-// Foto del vuelo: la propia si la tiene; si no, la foto del destino; y si el destino no
-// tiene foto de respaldo, el recuadro azul con el codigo del aeropuerto
+// La foto del vuelo; si no tiene, la del destino; si tampoco, el código
 function FotoVuelo({ imagen, destinoIata, destinoCiudad }) {
   const foto = imagen || fotoDelDestino(destinoIata, destinoCiudad)
 

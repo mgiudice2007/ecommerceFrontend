@@ -4,7 +4,6 @@
   padding-top: 0;
 }
 
-/* Cabecera de torre de control: el texto sale del atributo data-plan de cada formulario */
 .panel-formulario::before {
   content: attr(data-plan);
   display: block;
@@ -20,7 +19,6 @@
   text-transform: uppercase;
 }
 
-/* Cada dato obligatorio marca su estado con una franja: ambar si falta, verde si esta listo */
 .panel-formulario .campo :is(input, select, textarea):required {
   border-left: 4px solid #f2a20c;
 }

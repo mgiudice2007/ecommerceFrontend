@@ -7,9 +7,6 @@ const IconoCalendario = () => (
   </svg>
 )
 
-// Barra de informacion de la busqueda, como las pantallas del aeropuerto: muestra solo
-// los datos que aplican (fechas flexibles si se eligio una fecha, y el paso a paso si es
-// ida y vuelta)
 function InfoBusqueda({ diasFlexibles, idaYVuelta }) {
   if (!diasFlexibles && !idaYVuelta) return null
 

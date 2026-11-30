@@ -64,7 +64,6 @@
   line-height: 1.4;
 }
 
-/* Enlace dentro del aviso ("Ir al carrito"), en el dorado del altavoz */
 .aviso-enlace {
   display: inline-block;
   margin-top: 6px;
@@ -93,7 +92,6 @@
   color: #fff;
 }
 
-/* Barra naranja que se va vaciando hasta que el aviso se cierra */
 .aviso-tiempo {
   position: absolute;
   left: 0;

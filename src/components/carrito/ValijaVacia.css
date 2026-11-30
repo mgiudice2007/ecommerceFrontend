@@ -19,7 +19,6 @@
   animation: balancear-valija 2.4s ease-in-out infinite;
 }
 
-/* La valija se balancea un poquito, como colgando de la mano */
 @keyframes balancear-valija {
   0%,
   100% {
@@ -38,7 +37,6 @@
   margin: 0 0 12px;
 }
 
-/* Tres postales chiquitas con foto, codigo, ciudad y precio */
 .valija-vacia-destinos {
   display: grid;
   grid-template-columns: repeat(3, 1fr);

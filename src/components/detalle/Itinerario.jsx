@@ -2,8 +2,6 @@ import { duracion, fechaLarga, hora } from '../../utils/formato'
 import LetrasGiratorias from '../comunes/LetrasGiratorias'
 import './Itinerario.css'
 
-// Itinerario como mapa de vuelo: codigos grandes de cartel de aeropuerto y un
-// avioncito que recorre la ruta entre los dos aeropuertos.
 function Itinerario({ vuelo }) {
   return (
     <section className="tarjeta itinerario">

@@ -8,7 +8,7 @@ const SEGUNDOS_VISIBLE = 6
 // Los errores quedan más tiempo, para que se alcancen a leer
 const SEGUNDOS_VISIBLE_ERROR = 10
 
-// Cada aviso se cierra solo a los pocos segundos, o antes si se toca la cruz
+// Se cierra solo a los 6 segundos o con la cruz
 function Aviso({ aviso }) {
   const dispatch = useDispatch()
   const cerrar = () => dispatch(cerrarAviso(aviso.id))
@@ -37,7 +37,6 @@ function Aviso({ aviso }) {
       <div className="aviso-texto">
         <small>{aviso.error ? 'Atención' : 'Anuncio BCA'}</small>
         <p>{aviso.texto}</p>
-        {/* Si el aviso lleva un enlace, al tocarlo se va y el aviso se cierra */}
         {aviso.enlace && (
           <Link to={aviso.enlace.a} className="aviso-enlace" onClick={cerrar}>
             {aviso.enlace.texto} →
@@ -47,13 +46,12 @@ function Aviso({ aviso }) {
       <button type="button" className="aviso-cerrar" onClick={cerrar} aria-label="Cerrar aviso">
         ×
       </button>
-      {/* Barra que se vacia en el mismo tiempo en que el aviso se cierra solo */}
       <span className="aviso-tiempo" style={{ animationDuration: `${segundos}s` }} aria-hidden="true" />
     </div>
   )
 }
 
-// Los avisos los agrega el slice `avisos` cuando el back confirma un cambio: acá solo se leen del store
+// Los avisos los agrega el slice avisos; acá solo se muestran
 function Avisos() {
   const avisos = useSelector((state) => state.avisos.lista)
 

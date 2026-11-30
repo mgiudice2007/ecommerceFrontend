@@ -1,6 +1,5 @@
 import './TablaGestion.css'
 
-// Tabla de las pestañas de gestion: columnas = encabezados, mas una ultima columna sin titulo para las acciones.
 function TablaGestion({ columnas, children }) {
   return (
     <div className="gestion-tabla-contenedor">

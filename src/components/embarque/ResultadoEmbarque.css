@@ -1,4 +1,3 @@
-/* Resultado como semaforo: una cabecera grande de color segun el estado del pase */
 .resultado-embarque {
   --luz: var(--verde);
   --luz-fondo: var(--verde-suave);

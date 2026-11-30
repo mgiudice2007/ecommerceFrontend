@@ -2,8 +2,7 @@ import { precio } from './formato'
 
 export const claseDe = (clases, claseId) => clases.find((c) => String(c.id) === String(claseId))
 
-// Entre que precios tiene que quedar una clase: no puede costar menos que una clase mas basica
-// del mismo vuelo ni mas que una mejor. idQueSeEdita deja afuera a la propia fila.
+// Una clase no puede costar menos que una más básica ni más que una mejor
 export const rangoDePrecio = (vuelo, clases, claseId, idQueSeEdita) => {
   const nivel = claseDe(clases, claseId)?.nivel
   let desde = null

@@ -11,8 +11,6 @@ const filtrarPorFecha = (params, fecha) => {
 export const esIdaYVuelta = (searchParams) =>
   searchParams.get('viaje') === 'idavuelta' && Boolean(searchParams.get('origen') && searchParams.get('destino'))
 
-// Convierte la URL de la busqueda en los pedidos al backend:
-// { ida, vuelta } (vuelta es null si el viaje es solo de ida). Devuelve null si falta la ruta.
 export const consultasDeBusqueda = (busqueda) => {
   const params = new URLSearchParams(busqueda)
   if (!params.get('origen') || !params.get('destino')) return null
@@ -44,13 +42,11 @@ export const consultasDeBusqueda = (busqueda) => {
   return { ida: params, vuelta }
 }
 
-// Pasajeros de la URL, para pasarlos al detalle de cada vuelo.
 export const consultaDePasajeros = (searchParams) =>
   searchParams.get('adultos')
     ? `?adultos=${searchParams.get('adultos')}&ninos=${searchParams.get('ninos') ?? 0}&bebes=${searchParams.get('bebes') ?? 0}`
     : ''
 
-// Igual, pero marcando que se esta eligiendo el tramo de ida de un viaje de ida y vuelta.
 export const consultaDeTramoIda = (searchParams) => {
   const p = new URLSearchParams(consultaDePasajeros(searchParams))
   p.set('viaje', 'idavuelta')

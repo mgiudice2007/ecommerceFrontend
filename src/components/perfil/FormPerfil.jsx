@@ -6,7 +6,6 @@ import { editarPerfil } from '../../redux/usuarioSlice'
 import { hoy } from '../../utils/formato'
 import { REGLA_NOMBRE } from '../../utils/validaciones'
 
-// Datos personales del usuario: el formulario parte de lo que hay en el store y guarda por su cuenta
 function FormPerfil({ perfil }) {
   const dispatch = useDispatch()
   const { guardando, error } = useSelector((state) => state.usuario)

@@ -15,10 +15,8 @@ function FormVuelo() {
 
   const [formData, setFormData] = useState(FORM_VUELO_VACIO)
   const [problema, setProblema] = useState('')
-  // Si este formulario ya se mandó: así no se confunde con un vuelo guardado desde otra pantalla
   const [enviado, setEnviado] = useState(false)
 
-  // Al abrir el formulario no puede quedar el error de otra pantalla
   useEffect(() => {
     dispatch(reiniciarGuardado())
   }, [dispatch])
@@ -33,7 +31,6 @@ function FormVuelo() {
     dispatch(crearVuelo(cuerpoVuelo(formData)))
   }
 
-  // Cuando el back confirma que el vuelo se creó, se pasa a cargarle las clases
   if (enviado && vueloGuardado) {
     return <Navigate to={`/panel/vuelos/${vueloGuardado.id}`} state={{ recienCreado: true }} />
   }

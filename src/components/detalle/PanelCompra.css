@@ -1,5 +1,3 @@
-/* El panel de compra es un pasaje: la sombra va en el contenedor porque la
-   mascara que recorta las muescas tambien cortaria la sombra */
 .detalle-compra-pase {
   position: sticky;
   top: 96px;
@@ -18,7 +16,6 @@
     radial-gradient(circle at 100% var(--alto-cabecera), #0000 12px, #000 12.5px) right / 51% 100% no-repeat;
 }
 
-/* Cabecera azul noche del pasaje, separada por una linea de corte */
 .detalle-compra-cabecera {
   height: var(--alto-cabecera);
   margin: 0 -24px 18px;

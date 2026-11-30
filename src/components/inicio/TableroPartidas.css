@@ -1,5 +1,3 @@
-/* Cartel de partidas: panel azul noche limpio, filas con mucho aire y
-   la informacion importante (hora y destino) bien grande */
 .tablero {
   overflow: hidden;
   padding: 22px 26px 16px;

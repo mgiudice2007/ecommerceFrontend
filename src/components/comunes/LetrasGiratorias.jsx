@@ -4,11 +4,7 @@ import './LetrasGiratorias.css'
 const ALFABETO = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'
 const VUELTAS_POR_LETRA = 5
 
-// Texto de cartel de aeropuerto: cada letra gira mostrando otras letras hasta que se
-// "asienta" en la suya, de izquierda a derecha. Para que vuelva a girar, el padre le
-// cambia la key (React la monta de nuevo y arranca de cero).
-// Con paletas={false} las letras no llevan la cajita oscura: queda el efecto de giro
-// pero con texto limpio (lo usa el cartel de partidas del inicio).
+// Para que vuelva a girar, el padre le cambia la key
 function LetrasGiratorias({ texto, largo = String(texto).length, demora = 0, paletas = true }) {
   const final = String(texto).toUpperCase().padEnd(largo).slice(0, largo)
   const total = demora + largo + VUELTAS_POR_LETRA

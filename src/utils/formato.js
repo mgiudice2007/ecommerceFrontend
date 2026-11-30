@@ -26,7 +26,6 @@ export const diasHastaLlegada = (salida, llegada) => {
   return Math.round((dia(llegada) - dia(salida)) / 86_400_000)
 }
 
-// Hora de llegada con "(+1)" si se llega otro dia, como en los pasajes: "09:35" o "06:10 (+1)"
 export const horaLlegada = (salida, llegada) => {
   const dias = diasHastaLlegada(salida, llegada)
   return dias > 0 ? `${hora(llegada)} (+${dias})` : hora(llegada)
@@ -55,5 +54,4 @@ export const sumarDias = (fecha, dias) => {
 
 export const millas = (cantidad) => Number(cantidad ?? 0).toLocaleString('es-AR')
 
-// "2026-12-24" -> "24/12/2026" (un dia sin hora).
 export const fechaDeDia = (fecha) => new Date(`${fecha}T00:00:00`).toLocaleDateString('es-AR')

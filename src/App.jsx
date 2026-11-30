@@ -34,15 +34,14 @@ function App() {
   const { sesion, perfil } = useSelector((state) => state.usuario)
   const carrito = useSelector((state) => state.carrito.carrito)
 
-  // El catálogo (aeropuertos, categorías y clases) se pide una sola vez al abrir la app; las vistas solo lo leen del store
+  // El catálogo se pide una sola vez al abrir la app
   useEffect(() => {
     dispatch(fetchAeropuertos())
     dispatch(fetchCategorias())
     dispatch(fetchClases())
   }, [dispatch])
 
-  // Con sesión iniciada se piden el perfil y, si es comprador, su carrito, solo si todavía no están en el store.
-  // Después ya no se piden más: cada cambio (pagar, cancelar, editar el perfil) los actualiza con la respuesta del back
+  // Perfil y carrito se piden una vez; después los actualizan las respuestas del back
   useEffect(() => {
     if (sesion && !perfil) {
       dispatch(fetchPerfil())
@@ -55,7 +54,7 @@ function App() {
     }
   }, [sesion, carrito, dispatch])
 
-  // Cuando vence el token se cierra la sesión y se vuelve al login
+  // Cuando vence el token se cierra la sesión
   useEffect(() => {
     if (!sesion) return
     const timer = setTimeout(() => {

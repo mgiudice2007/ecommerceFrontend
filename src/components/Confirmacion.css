@@ -9,8 +9,6 @@
   background: rgba(4, 30, 66, 0.55);
 }
 
-/* El cuadro es un aviso de la tripulacion: cabecera azul noche, linea de
-   corte punteada y los botones abajo sobre fondo crema */
 .confirmacion {
   overflow: hidden;
   width: 100%;

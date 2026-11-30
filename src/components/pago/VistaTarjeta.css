@@ -1,5 +1,3 @@
-/* Tarjeta con frente y dorso: las dos caras estan una encima de la otra y la
-   tarjeta gira 180 grados en Y para mostrar el dorso */
 .vista-tarjeta {
   max-width: 360px;
   height: 200px;
@@ -86,7 +84,6 @@
   opacity: 0.75;
 }
 
-/* Dorso: banda magnetica, la franja de la firma con el codigo y el rotulo */
 .vista-tarjeta-dorso {
   gap: 16px;
   padding: 22px 0;

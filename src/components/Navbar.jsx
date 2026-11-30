@@ -6,7 +6,6 @@ import { millas } from '../utils/formato'
 import Logo from './Logo'
 import './Navbar.css'
 
-// Valija del carrito (dibujo simple con SVG, toma el color del texto)
 const IconoValija = () => (
   <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
     <rect x="4" y="7" width="16" height="13" rx="2" />

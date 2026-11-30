@@ -44,17 +44,14 @@ function Checkout() {
   const [millasElegidas, setMillasElegidas] = useState('')
   // Se pasa al pago recién cuando el back aprueba los pasajeros
   const paso = pasajerosValidados ? 'pago' : 'pasajeros'
-  // Lo que se fue escribiendo de cada persona, por clave: el resto de sus datos sale del carrito
   const [cambios, setCambios] = useState({})
   const [intentoPasajeros, setIntentoPasajeros] = useState(false)
 
-  // El carrito ya está en el store (lo pide App al iniciar sesión): al entrar solo se borra el error de un pago anterior
   useEffect(() => {
     dispatch(reiniciarConfirmada())
   }, [dispatch])
 
-  // Cuando el back confirma el pago, la orden nueva queda en el store y se sigue a la compra exitosa.
-  // Las millas del perfil y el carrito vacío ya los actualizaron sus slices con la misma respuesta
+  // Las millas y el carrito ya los actualizaron sus slices con la misma respuesta
   if (ordenConfirmada) {
     return <Navigate to={`/compra-exitosa/${ordenConfirmada}`} replace />
   }
@@ -87,7 +84,7 @@ function Checkout() {
 
   const personas = armarPersonas(carrito.items).map((persona) => ({ ...persona, ...cambios[persona.clave] }))
   const erroresPasajeros = validarPersonas(personas, carrito.items)
-  // Si el back rechazó un documento porque esa persona ya viaja en el vuelo, el campo queda en rojo hasta que se cambie
+  // El documento rechazado queda en rojo hasta que se cambie
   const rechazada = personas.find(
     (persona) =>
       persona.tipoDocumento === documentoRechazado?.tipoDocumento &&
@@ -100,13 +97,12 @@ function Checkout() {
     }
   }
 
-  // Al corregir un dato se saca el aviso de arriba; los errores de cada campo se siguen viendo abajo
   const cambiarPersona = (clave, campo, valor) => {
     setCambios({ ...cambios, [clave]: { ...cambios[clave], [campo]: valor } })
     setError('')
   }
 
-  // Los datos se revisan acá y después en el back (por ejemplo, que la persona no tenga ya un pasaje en ese vuelo)
+  // Se revisan acá y después en el back
   const continuar = () => {
     setIntentoPasajeros(true)
     if (Object.keys(erroresPasajeros).length > 0) {
@@ -127,14 +123,14 @@ function Checkout() {
     setTarjeta({ ...tarjeta, [name]: formatearCampoTarjeta(name, value) })
   }
 
-  // Para la demo: completa la tarjeta de una sin tipear campo por campo (las cuotas elegidas se mantienen)
+  // Para la demo: completa la tarjeta de prueba
   const rellenarTarjeta = () => setTarjeta({ ...tarjeta, ...TARJETA_DEMO })
 
   const pagar = () => {
     setIntento(true)
     if (hayErrores) return
 
-    // Del pago solo viaja el medio y, si es tarjeta, los ultimos 4 digitos: el numero completo nunca sale del navegador
+    // De la tarjeta solo viajan los últimos 4 números
     const pedido = { medioPago: millasCubrenTodo ? 'MILLAS' : medio, pasajeros: pedidoDePasajeros(personas, carrito.items) }
     if (usarMillas) pedido.millas = calculo.aUsar
     if (esTarjeta(pedido.medioPago)) pedido.ultimosDigitos = ultimosCuatro(tarjeta.numero)

@@ -6,8 +6,6 @@
   max-width: 1000px;
 }
 
-/* La tarjeta de la cuenta es un pasaporte: tapa azul noche con dorado,
-   foto con marco y el renglon de letras y "<" abajo */
 .perfil-cuenta {
   overflow: hidden;
   display: flex;

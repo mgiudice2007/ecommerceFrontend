@@ -9,17 +9,10 @@
   padding-top: 56px;
 }
 
-/* .inicio-beneficio es la caja fija de la grilla: recibe el hover y la
-   animación de entrada (index.css) y nunca se mueve. La etiqueta de adentro
-   es la que gira y se balancea. Si el balanceo estuviera en la misma caja,
-   pisaría la animación de entrada y al sacar el mouse la tarjeta volvía a
-   arrancar desde opacidad 0 (y al girar se salía del cursor, parpadeando). */
 .inicio-beneficio {
   display: flex;
 }
 
-/* Cada beneficio es una etiqueta de equipaje: agujerito con hilo, borde
-   naranja a la izquierda y un leve balanceo al pasar el mouse */
 .inicio-beneficio-etiqueta {
   --giro: -1.2deg;
   position: relative;

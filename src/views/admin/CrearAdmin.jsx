@@ -25,7 +25,7 @@ function CrearAdmin() {
       </EncabezadoPagina>
 
       <div className="contenedor sobre-encabezado">
-        {/* Cada administrador creado cambia la key y el formulario se vuelve a armar vacío. El aviso lo pone el slice de avisos */}
+        {/* Al cambiar la key el formulario queda vacío */}
         <FormAdministrador key={administradoresCreados} />
       </div>
     </>

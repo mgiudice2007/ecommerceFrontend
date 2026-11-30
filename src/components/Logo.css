@@ -50,7 +50,6 @@
   color: #fff;
 }
 
-/* Al pasar el mouse el avion del logo despega y vuelve a entrar */
 .logo:hover .logo-icono svg {
   animation: despegar 0.8s ease-in-out;
 }

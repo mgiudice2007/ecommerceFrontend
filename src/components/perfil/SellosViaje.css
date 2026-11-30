@@ -1,4 +1,3 @@
-/* Hoja del pasaporte: papel crema con un patron finito, como las paginas de visas */
 .sellos-viaje {
   grid-column: 1 / -1;
   padding: 0;
@@ -48,7 +47,6 @@
   padding: 30px 24px 34px;
 }
 
-/* Cada sello: tinta de un color, borde doble, girado y estampado con rebote */
 .sello-viaje {
   --tinta: var(--naranja-oscuro);
   display: flex;

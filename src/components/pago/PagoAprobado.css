@@ -6,7 +6,6 @@
   text-align: center;
 }
 
-/* Pista de despegue: el avion carretea y despega al confirmarse la compra */
 .pago-aprobado-pista {
   position: relative;
   width: min(420px, 100%);

@@ -4,7 +4,7 @@ import portada from '../../assets/portada.jpg'
 import { MOMENTOS, momentoDelDia, SALUDO_FORZADO, saludoDe } from '../../utils/cielo'
 import './Hero.css'
 
-// Estrellas de la noche: posiciones fijas (salen del indice) para que no cambien en cada render
+// Posiciones fijas para que no cambien en cada render
 const ESTRELLAS = Array.from({ length: 40 }, (_, i) => ({
   top: `${(i * 37) % 70}%`,
   left: `${(i * 53) % 100}%`,
@@ -14,7 +14,6 @@ const ESTRELLAS = Array.from({ length: 40 }, (_, i) => ({
 const AVION =
   'M21 11.4c0-.8-.6-1.4-1.4-1.4h-4.2L11.2 3.5H9.4l2 6.5H7.2L5.8 8.1H4.3l.9 3.3-.9 3.3h1.5l1.4-1.9h4.2l-2 6.6h1.8l4.2-6.6h4.2c.8 0 1.4-.6 1.4-1.4z'
 
-// Aviones que cruzan el cielo del hero dejando estela, y nubes que pasan despacio
 function CieloHero() {
   return (
     <div className="hero-cielo" aria-hidden="true">
@@ -38,13 +37,13 @@ function CieloHero() {
 }
 
 function Hero() {
-  // Para mostrarlo en la defensa se puede forzar con ?cielo=amanecer|tarde|atardecer|noche
+  // Para la demo: ?cielo=amanecer, tarde, atardecer o noche
   const [searchParams] = useSearchParams()
   const forzado = searchParams.get('cielo')
   const [momentoReal, setMomentoReal] = useState(momentoDelDia)
   const [saludoReal, setSaludoReal] = useState(saludoDe)
 
-  // Cada minuto se revisa si cambio el momento del dia (por si la pagina queda abierta)
+  // Cada minuto revisa si cambió el momento del día
   useEffect(() => {
     const id = setInterval(() => {
       setMomentoReal(momentoDelDia())

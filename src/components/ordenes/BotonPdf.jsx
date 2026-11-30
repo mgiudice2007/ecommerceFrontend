@@ -1,4 +1,3 @@
-// Ícono de descarga del botón
 const Icono = () => (
   <svg
     viewBox="0 0 24 24"
@@ -15,8 +14,7 @@ const Icono = () => (
   </svg>
 )
 
-// Orden de compra en PDF. Primero el padre la pide al back (slice `ordenes`); cuando llega, `url` trae su dirección
-// local y el botón pasa a ser un enlace común que la guarda en la compu. Si se vuelve a la orden, el PDF ya está
+// Cuando llega el PDF, el botón pasa a ser un enlace para guardarlo
 function BotonPdf({ ordenId, url, descargando, onDescargar }) {
   if (url) {
     return (

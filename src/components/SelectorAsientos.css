@@ -64,7 +64,6 @@
   cursor: default;
 }
 
-/* Minimapa a la izquierda y zoom a la derecha, centrados juntos */
 .selector-asientos-mapas {
   display: flex;
   flex-wrap: wrap;
@@ -73,8 +72,6 @@
   gap: 18px;
 }
 
-/* El zoom es el fuselaje del avion con ventanillas a los costados. Muestra 9 filas por vez, asi entra
-   entero y no hace falta scroll; cuales se ven lo elige el minimapa. */
 .selector-asientos-avion {
   display: flex;
   flex-direction: column;
@@ -93,16 +90,12 @@
   animation: aparecer 0.25s ease-out;
 }
 
-/* La parte de adelante del avion lleva la nariz redondeada arriba */
 .selector-asientos-avion.con-nariz {
   --nariz: 60px;
   padding-top: var(--nariz);
   border-radius: 220px 220px 28px 28px;
 }
 
-/* Con muchas filas se ven unas 9 y se scrollea la caja de afuera, no el avion: asi la barra de scroll
-   queda a un costado, separada del fuselaje, y el avion se ve entero (nariz arriba, cola abajo).
-   overscroll-behavior: contain evita que al llegar al final el scroll siga con la pagina. */
 .selector-asientos-scroll {
   flex-shrink: 0;
   max-width: 100%;
@@ -118,9 +111,6 @@
   scrollbar-color: #c9d6e6 transparent;
 }
 
-/* Las letras de las columnas quedan fijas arriba del avion mientras se scrollea. Ocupan todo el ancho de
-   adentro del fuselaje (de ventanilla a ventanilla: el margen negativo compensa el padding del avion) y son
-   transparentes mientras estan en su lugar, asi no se dibuja un rectangulo sobre la nariz. */
 .selector-asientos-scroll.con-scroll .fila-asientos.letras {
   /* Igual al padding de los costados del avion */
   --lado: 40px;
@@ -134,13 +124,11 @@
   transition: background 0.15s, box-shadow 0.15s;
 }
 
-/* Recien cuando quedan fijas arriba llevan fondo, para tapar las filas que pasan por debajo */
 .selector-asientos-scroll.con-scroll .fila-asientos.letras.fijas {
   background: #fafcff;
   box-shadow: 0 6px 8px -6px rgba(4, 30, 66, 0.2);
 }
 
-/* El asiento elegido de cada pasajero es un boton que lleva el avion hasta el */
 .selector-asientos-ir {
   padding: 0;
   border: none;
@@ -171,7 +159,6 @@
   margin-left: 22px;
 }
 
-/* Cada asiento tiene respaldo (borde de arriba grueso) y apoyabrazos */
 .asiento {
   display: inline-block;
   width: 30px;
@@ -231,7 +218,6 @@
   }
 }
 
-/* En el celular el zoom pierde margen a los costados para entrar al lado del minimapa */
 @media (max-width: 480px) {
   .selector-asientos-mapas {
     flex-wrap: nowrap;
@@ -265,7 +251,6 @@
     width: 26px;
   }
 
-  /* La columna del numero de fila (y su hueco en la fila de letras) es mas angosta que un asiento */
   .fila-asientos.letras span:first-child,
   .numero-fila {
     width: 18px;

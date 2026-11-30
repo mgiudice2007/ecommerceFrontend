@@ -1,8 +1,5 @@
 import './VistaTarjeta.css'
 
-// Tarjeta de muestra que se completa mientras escribis. Con girada muestra el dorso
-// (cuando estas escribiendo el codigo de seguridad), con una animacion de giro.
-// El codigo no se muestra: aparecen puntos, uno por cada numero escrito.
 function VistaTarjeta({ numero, titular, vencimiento, tipo, codigo = '', girada = false }) {
   return (
     <div className={`vista-tarjeta ${girada ? 'girada' : ''}`.trim()} aria-hidden="true">

@@ -1,8 +1,6 @@
 import ListaVuelos from './ListaVuelos'
 import TramoVuelos from './TramoVuelos'
 
-// Con la ida ya en el carrito (soloVuelta) solo se muestran las vueltas: el aviso de que la ida quedó en el
-// carrito sale flotante desde el detalle del vuelo, en el momento en que se agrega
 function ResultadosIdaYVuelta({ resultado, soloVuelta, consultaIda, consultaPasajeros }) {
   return (
     <>

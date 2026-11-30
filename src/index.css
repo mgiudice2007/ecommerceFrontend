@@ -331,7 +331,6 @@ h3 {
   color: #9a5b00;
 }
 
-/* Estado de la compra o clase elegida = sello de pasaporte: borde doble y "estampado" al aparecer, derecho */
 .sello {
   display: inline-block;
   padding: 3px 10px;
@@ -347,8 +346,6 @@ h3 {
   animation: sellar-recto 0.4s cubic-bezier(0.3, 1.6, 0.5, 1) 0.35s backwards;
 }
 
-/* Cartel de descuento ("15% OFF"): naranja lleno, derecho, para que se lea de un vistazo.
-   Lo usan la tarjeta del buscador, la del inicio y la portada del detalle. */
 .etiqueta-descuento,
 .cartel-descuento {
   display: inline-flex;
@@ -384,7 +381,6 @@ h3 {
   }
 }
 
-/* Los sellos grandes que tachan un pase anulado o una compra cancelada siguen cruzados a propósito */
 @keyframes sellar {
   from {
     opacity: 0;
@@ -409,7 +405,6 @@ h3 {
   color: var(--rojo);
 }
 
-/* Brillo que recorre los botones naranjas al pasar el mouse */
 .boton-accion::after {
   content: '';
   position: absolute;
@@ -439,7 +434,6 @@ main {
   animation: aparecer 0.45s ease-out;
 }
 
-/* Las tarjetas de las grillas y listas entran una atrás de la otra */
 .inicio-grilla > *,
 .vuelos-lista > *,
 .inicio-beneficio {
@@ -464,7 +458,6 @@ main {
   animation-delay: 0.21s;
 }
 
-/* Las tarjetas que se pueden clickear se levantan al pasar el mouse */
 .tarjeta-destino,
 .pase-vuelo {
   transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
@@ -499,7 +492,6 @@ main {
   }
 }
 
-/* Si la persona pidio menos movimiento en su sistema, no se anima nada */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

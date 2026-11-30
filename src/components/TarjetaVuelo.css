@@ -1,13 +1,8 @@
-/* ---------- Pase de abordar ----------
-   La sombra va en el contenedor (.pase-vuelo) porque la tarjeta tiene una
-   mascara que le recorta las muescas, y la mascara tambien cortaria la sombra. */
 .pase-vuelo {
   --talon: 230px;
   filter: drop-shadow(0 10px 22px rgba(4, 30, 66, 0.12));
 }
 
-/* Con descuento, el pase lleva un marco naranja. Va con drop-shadow (una "sombra" sin difuminar para cada
-   lado) y no con border, porque la mascara de la tarjeta recortaria el borde en las muescas. */
 .pase-vuelo.pase-vuelo-con-oferta {
   filter: drop-shadow(2px 0 0 var(--naranja)) drop-shadow(-2px 0 0 var(--naranja)) drop-shadow(0 2px 0 var(--naranja))
     drop-shadow(0 -2px 0 var(--naranja)) drop-shadow(0 10px 22px rgba(242, 96, 12, 0.22));
@@ -24,7 +19,6 @@
   gap: 24px;
   padding: 16px 0 16px 16px;
   box-shadow: none;
-  /* Dos muescas redondas arriba y abajo, justo en la linea de corte del talon */
   -webkit-mask:
     radial-gradient(circle at calc(100% - var(--talon)) 0, #0000 13px, #000 13.5px) top / 100% 51% no-repeat,
     radial-gradient(circle at calc(100% - var(--talon)) 100%, #0000 13px, #000 13.5px) bottom / 100% 51% no-repeat;
@@ -150,7 +144,6 @@
   background: repeating-linear-gradient(90deg, #b9c8da 0 6px, transparent 6px 11px);
 }
 
-/* El avioncito vuela por la ruta cuando pasas el mouse por el pase */
 .tarjeta-vuelo-linea i {
   position: absolute;
   top: -11px;

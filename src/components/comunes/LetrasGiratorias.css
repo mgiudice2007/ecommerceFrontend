@@ -4,7 +4,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Cada letra es una "paleta" del cartel: fondo oscuro con la raya del medio */
 .letras-giratorias .letra {
   position: relative;
   display: inline-grid;
@@ -34,8 +33,6 @@
   animation: paleta 0.11s linear infinite;
 }
 
-/* Version limpia: sin cajitas, cada letra con un ancho fijo para que el texto
-   no "baile" mientras giran; mientras gira se ve tenue y despues queda nitida */
 .letras-giratorias.limpias {
   gap: 0;
 }

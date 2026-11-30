@@ -1,4 +1,3 @@
-/* La cabina entera vista de arriba en miniatura: punta cuadrada, salvo la de adelante, que lleva la nariz */
 .minimapa-avion {
   flex-shrink: 0;
   align-self: flex-start;
@@ -13,8 +12,6 @@
   border-radius: 60px 60px 12px 12px;
 }
 
-/* La zona que se toca o se arrastra. touch-action: none para que en el celular arrastrar el dedo mueva
-   la franja y no la pagina. */
 .minimapa-filas {
   position: relative;
   display: flex;
@@ -73,7 +70,6 @@
   background: rgba(0, 87, 184, 0.2);
 }
 
-/* En el celular el minimapa se achica para quedar al lado del avion grande y no arriba */
 @media (max-width: 480px) {
   .minimapa-avion {
     padding: 8px 3px;

@@ -1,4 +1,3 @@
-/* Fondo blanco fijo: el QR tiene que contrastar siempre para que la cámara lo lea */
 .codigo-qr {
   display: flex;
   padding: 8px;

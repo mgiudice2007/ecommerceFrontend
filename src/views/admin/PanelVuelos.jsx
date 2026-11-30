@@ -24,7 +24,6 @@ function PanelVuelos() {
   const [nuevoEstado, setNuevoEstado] = useState(null)
 
   const texto = busqueda.trim()
-  // La lista guardada en el store es la de la última página y búsqueda que se pidieron: hasta que llegue la de ahora, se espera
   const esDeEstaPagina = vuelosPanel.pagina === pagina && vuelosPanel.texto === texto
   const cargando = loading || !esDeEstaPagina
   const vuelos = esDeEstaPagina ? (vuelosPanel.datos?.content ?? []) : []
@@ -32,8 +31,7 @@ function PanelVuelos() {
 
   const paginaCargada = esDeEstaPagina && vuelosPanel.datos !== null
 
-  // El resumen y cada página se piden una sola vez: volver al panel no los pide de nuevo. Editar, pausar o eliminar
-  // un vuelo y cambiar sus clases actualizan la fila y los totales con la respuesta del back
+  // Se piden una sola vez: editar o pausar actualiza la fila con la respuesta
   useEffect(() => {
     if (!resumen) {
       dispatch(fetchResumenPanel())
@@ -46,7 +44,7 @@ function PanelVuelos() {
     }
   }, [paginaCargada, pagina, texto, dispatch])
 
-  // Las ventas las hacen los compradores en cualquier momento: el admin trae los números nuevos cuando quiere
+  // Las ventas cambian solas: el admin las trae cuando quiere
   const actualizar = () => {
     dispatch(fetchResumenPanel())
     dispatch(fetchVuelosPanel({ pagina, texto }))

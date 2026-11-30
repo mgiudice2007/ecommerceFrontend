@@ -10,8 +10,7 @@ import ordenesReducer from './ordenesSlice'
 import usuarioReducer from './usuarioSlice'
 import vuelosReducer from './vuelosSlice'
 
-// La sesión sobrevive a F5: redux-persist guarda en sessionStorage solo el token, la sesión y el perfil
-// (se borran al cerrar la pestaña). El resto del store se vuelve a pedir al backend
+// redux-persist guarda la sesión en sessionStorage para que sobreviva al F5
 const usuarioPersistido = persistReducer(
   { key: 'usuario', storage: storageSession, whitelist: ['token', 'sesion', 'perfil'] },
   usuarioReducer,
@@ -27,7 +26,7 @@ export const store = configureStore({
     usuario: usuarioPersistido,
     vuelos: vuelosReducer,
   },
-  // Las acciones internas de redux-persist llevan funciones: se excluyen del chequeo de datos serializables
+  // Las acciones de redux-persist llevan funciones
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({
       serializableCheck: { ignoredActions: [FLUSH, REHYDRATE, PAUSE, PERSIST, PURGE, REGISTER] },
@@ -36,5 +35,5 @@ export const store = configureStore({
 
 export const persistor = persistStore(store)
 
-// El token de la sesión está en el store: cada vez que cambia (también al recuperarlo tras un F5) se lo pasa al cliente de axios
+// Le pasamos el token a axios cada vez que cambia
 store.subscribe(() => fijarToken(store.getState().usuario.token))

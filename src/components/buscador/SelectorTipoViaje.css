@@ -7,7 +7,6 @@
   background: rgba(255, 255, 255, 0.12);
 }
 
-/* La pastilla blanca que marca la opcion elegida y se desliza de una a otra */
 .buscador-viaje-pastilla {
   position: absolute;
   top: 3px;

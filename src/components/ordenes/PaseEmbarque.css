@@ -8,17 +8,12 @@
   font-size: 1.1rem;
 }
 
-/* ---------- Tarjeta de embarque ----------
-   La sombra va en .pase-sombra porque la mascara que recorta las muescas
-   tambien cortaria la sombra. */
 .pase-sombra {
   margin-bottom: 14px;
   container-type: inline-size;
   filter: drop-shadow(0 8px 22px rgba(4, 30, 66, 0.12));
 }
 
-/* Proporcion reglamentaria de una tarjeta de embarque (IATA Res. 722c, formato ATB2):
-   203,2 x 82,55 mm = 8" x 3,25". El talon desprendible ocupa la cuarta parte del ancho. */
 .pase {
   --talon: 25%;
   --corte: calc(100% - var(--talon));
@@ -30,7 +25,6 @@
   border-radius: var(--radio-grande);
   background: var(--superficie);
   color: var(--texto);
-  /* Dos muescas redondas arriba y abajo, donde se corta el talon */
   -webkit-mask:
     radial-gradient(circle 12px at var(--corte) 0, transparent 97%, #000) top / 100% 51% no-repeat,
     radial-gradient(circle 12px at var(--corte) 100%, transparent 97%, #000) bottom / 100% 51% no-repeat;
@@ -46,7 +40,6 @@
   padding: 16px 24px 12px;
 }
 
-/* Encabezado: marca a la izquierda, "Tarjeta de embarque" a la derecha y una linea azul */
 .pase-encabezado {
   display: flex;
   align-items: center;
@@ -101,7 +94,6 @@
   text-transform: uppercase;
 }
 
-/* Datos en una grilla de 6 columnas y 3 filas, con rotulo chiquito arriba */
 .pase-datos {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -146,13 +138,11 @@
   grid-column: span 3;
 }
 
-/* Las horas grandes acompañan el ancho del pase para no cortarse cuando es mas angosto */
 .pase-dato-grande strong {
   font-size: clamp(16px, 3cqi, 22px);
   line-height: 1.15;
 }
 
-/* "+1" chiquito al lado de la hora de llegada cuando se llega al dia siguiente */
 .pase-dato-dias {
   margin-left: 2px;
   font-size: 11px;
@@ -180,7 +170,6 @@
   text-transform: uppercase;
 }
 
-/* Talon: clase arriba, QR real del codigo de embarque y asiento grande */
 .pase-talon {
   display: flex;
   flex-direction: column;
@@ -232,7 +221,6 @@
   text-transform: uppercase;
 }
 
-/* Sello encima del pase: "Anulado" (compra cancelada) o "Embarcado" */
 .pase-sello {
   position: absolute;
   top: 50%;
@@ -247,8 +235,6 @@
   opacity: 0.55;
 }
 
-/* En pantallas angostas no entra en formato apaisado: el talon pasa abajo y se suelta la proporcion
-   (como el pase en el celular, que es vertical) */
 @container (max-width: 600px) {
   .pase {
     grid-template-columns: 1fr;
@@ -287,9 +273,7 @@
   }
 }
 
-/* ---------- Pases que se imprimen (pantalla de compra exitosa) ---------- */
 
-/* Maquina de check-in: barra oscura con una luz verde que titila y la ranura */
 .impresora {
   position: relative;
   z-index: 1;
@@ -335,7 +319,6 @@
   box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.8);
 }
 
-/* Cada pase "sale" de la ranura: se va destapando de arriba hacia abajo a los saltitos */
 .imprimiendo .pase-salida {
   animation: imprimir-pase 1.6s steps(16) backwards;
 }
@@ -355,16 +338,12 @@
   }
 }
 
-/* ---------- Impresion: solo los pases, a tamano real ----------
-   Con Ctrl + P en el detalle de la compra se imprimen solo las tarjetas de embarque,
-   cada una a 203,2 x 82,55 mm (formato ATB2), en A4 apaisada (entran dos por hoja). */
 @media print {
   @page {
     size: A4 landscape;
     margin: 10mm;
   }
 
-  /* Se ocultan el menu, el footer, los avisos y todo lo de la pagina que no lleva a los pases */
   #root > :not(main),
   main :not(:has(.pases-embarque)):not(.pases-embarque):not(.pases-embarque *),
   .pases-embarque > h2,
@@ -372,7 +351,6 @@
     display: none !important;
   }
 
-  /* Los contenedores que envuelven a los pases quedan sin fondo, borde, sombra ni margen */
   body {
     background: #fff !important;
   }
@@ -393,7 +371,6 @@
     animation: none !important;
   }
 
-  /* Cada pase a tamano real, con un borde finito para recortarlo y sin cortarse entre hojas */
   .pase-sombra {
     width: 203.2mm;
     margin: 0 auto 8mm;

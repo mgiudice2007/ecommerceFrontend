@@ -11,7 +11,6 @@ function Login() {
   const dispatch = useDispatch()
   const { sesion, sesionVencida, guardando: cargando, error } = useSelector((state) => state.usuario)
 
-  // Si viene de crear la cuenta, el usuario ya queda escrito
   const recienRegistrado = location.state?.registrado
   const [formData, setFormData] = useState({ username: recienRegistrado ?? '', password: '' })
 
@@ -29,8 +28,7 @@ function Login() {
     dispatch(login(formData))
   }
 
-  // Cuando el back confirma el login, la sesión aparece en el store y se va a la página que se quería ver
-  // o al inicio de su rol (renderizado condicional, sin efectos)
+  // Cuando llega la sesión se navega con Navigate, sin useEffect
   if (sesion) {
     return <Navigate to={location.state?.desde ?? (sesion.rol === 'COMPRADOR' ? '/' : '/panel')} replace />
   }

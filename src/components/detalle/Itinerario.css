@@ -12,7 +12,6 @@
   text-transform: uppercase;
 }
 
-/* Mapa de vuelo: fondo azul noche con grilla de puntitos, como la pantalla del avion */
 .detalle-itinerario {
   display: grid;
   grid-template-columns: auto 1fr auto;
@@ -59,7 +58,6 @@
   font-size: 13px;
 }
 
-/* Ruta en arco punteada con el avion recorriendola en loop */
 .itinerario-ruta {
   position: relative;
   height: 90px;
@@ -86,7 +84,6 @@
   }
 }
 
-/* El avion cruza de izquierda a derecha subiendo y bajando, siguiendo el arco */
 .itinerario-avion {
   position: absolute;
   left: 0;

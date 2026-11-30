@@ -1,6 +1,5 @@
 import TarjetaCompra from './TarjetaCompra'
 
-// Un grupo de Mis compras (proximos viajes, viajes realizados o canceladas) con su cantidad
 function SeccionCompras({ titulo, compras, portadas, cancelandoId, onCancelar }) {
   return (
     <section className="compras-seccion">

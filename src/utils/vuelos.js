@@ -21,8 +21,7 @@ export const textoEstado = (estado) => ESTADOS_VUELO.find((e) => e.valor === est
 
 export const estaOperativo = (vuelo) => vuelo.estado === 'ACTIVO' || vuelo.estado === 'DEMORADO'
 
-// El cartel del descuento siempre dice cuánto se ahorra en porcentaje ("15% OFF"). Si el descuento es un
-// monto fijo, el porcentaje se calcula sobre la clase más barata, que es el precio "desde" de la tarjeta.
+// Si el descuento es un monto fijo, el % sale de la clase más barata
 export const textoDescuento = (vuelo) => {
   const descuento = vuelo.descuentoVigente
   if (!descuento) return null
@@ -60,7 +59,6 @@ export const asientosDe = (vuelo) =>
     { totales: 0, vendidos: 0 },
   )
 
-// Por que un vuelo no se puede comprar ('' si se puede).
 export const motivoSinVenta = (vuelo) => {
   if (new Date(vuelo.fechaSalida) < new Date()) return 'Este vuelo ya salió.'
   if (!estaOperativo(vuelo)) return `Este vuelo está ${textoEstado(vuelo.estado).toLowerCase()} y no está a la venta.`
@@ -79,7 +77,6 @@ export const FORM_VUELO_VACIO = {
   fechaLlegada: '',
 }
 
-// Los datos de un vuelo existente, con la forma que usa el formulario.
 export const datosDeVuelo = (vuelo) => ({
   tramo: ['AEP', 'EZE'].includes(vuelo.origenIata) ? 'ida' : 'vuelta',
   numeroVuelo: vuelo.numeroVuelo,

@@ -2,7 +2,6 @@ import { Link } from 'react-router-dom'
 import LetrasGiratorias from './LetrasGiratorias'
 import './VueloPerdido.css'
 
-// Pagina 404 como un cartel de aeropuerto: el vuelo que buscabas se perdio en el camino
 function VueloPerdido() {
   return (
     <section className="vuelo-perdido">

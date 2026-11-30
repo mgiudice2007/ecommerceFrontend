@@ -37,8 +37,6 @@
   color: var(--azul);
 }
 
-/* El link activo se marca con una ruta punteada y un avioncito que la recorre.
-   Al pasar el mouse por otro link se asoma la ruta, mas tenue */
 .navbar-links > a:not(.boton)::after {
   content: '';
   position: absolute;
@@ -80,7 +78,6 @@
   }
 }
 
-/* Carrito = valija con la cantidad colgando como etiqueta de equipaje */
 .navbar-carrito {
   display: inline-flex;
   align-items: center;
@@ -145,7 +142,6 @@
   border-color: var(--azul);
 }
 
-/* Nombre del viajero con las millas abajo, como una tarjeta de viajero frecuente */
 .navbar-viajero {
   display: flex;
   flex-direction: column;

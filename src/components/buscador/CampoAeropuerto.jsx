@@ -1,7 +1,6 @@
 import { etiquetaAeropuerto } from '../../utils/buscador'
 import './CampoAeropuerto.css'
 
-// Campo de texto con lista de aeropuertos que se filtra al escribir.
 function CampoAeropuerto({
   id,
   etiqueta,
@@ -20,7 +19,6 @@ function CampoAeropuerto({
   return (
     <div className="buscador-campo">
       <label htmlFor={id}>{etiqueta}</label>
-      {/* El codigo del aeropuerto elegido se ve grande, como en un pasaje */}
       <span className={`buscador-iata ${codigo ? '' : 'vacio'}`} aria-hidden="true">
         {codigo || '···'}
       </span>

@@ -4,7 +4,6 @@ import { precioDesde } from '../../utils/vuelos'
 import FotoVuelo from '../FotoVuelo'
 import './ValijaVacia.css'
 
-// Carrito vacio: una valija abierta y tres destinos en oferta para empezar a viajar
 function ValijaVacia({ sugeridos, portadas }) {
   return (
     <section className="tarjeta valija-vacia">

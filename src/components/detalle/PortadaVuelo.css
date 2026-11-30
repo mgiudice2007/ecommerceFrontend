@@ -40,7 +40,6 @@
   font-weight: 700;
 }
 
-/* El cartel "15% OFF" usa .cartel-descuento (index.css); aca solo se pisa lo de las otras etiquetas */
 .detalle-portada-etiquetas .oferta {
   border-radius: 8px;
   background: var(--degradado-atardecer);
@@ -81,8 +80,6 @@
   transform: rotate(4deg);
 }
 
-/* Lo que se ve por la ventanilla: la foto del destino moviendose despacio,
-   o un cielo con degrade si el vuelo no tiene fotos */
 .ventanilla-vista {
   position: absolute;
   inset: -10%;
@@ -110,7 +107,6 @@
   pointer-events: none;
 }
 
-/* La persiana arranca baja y sube sola; al pasar el mouse baja un poco */
 .ventanilla-persiana {
   position: absolute;
   left: 0;

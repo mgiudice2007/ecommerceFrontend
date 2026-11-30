@@ -18,7 +18,6 @@ import SelectorTipoViaje from './buscador/SelectorTipoViaje'
 import CampoFecha from './CampoFecha'
 import './Buscador.css'
 
-// Fecha estilo pasaje: el dia grande y al lado el mes y el dia de la semana
 function FechaPase({ fecha }) {
   const partes = partesDeFecha(fecha)
   if (!partes) return null
@@ -103,7 +102,7 @@ function Buscador({ inicial = {}, aeropuertos = [] }) {
       setError(problema)
       return
     }
-    // El avion del boton despega y recien despues se va a los resultados
+    // Esperamos que termine la animación del avión
     setDespegando(true)
     setTimeout(() => navigate(urlDeBusqueda(viaje, filtros, pasajeros)), 450)
   }
@@ -132,7 +131,6 @@ function Buscador({ inicial = {}, aeropuertos = [] }) {
           onElegir={(a) => elegir('origen', a)}
         />
 
-        {/* Ruta punteada entre los dos aeropuertos: un avion si es solo ida, ida y vuelta si no */}
         <div className="buscador-trayecto" aria-hidden="true">
           <span className={`buscador-trayecto-icono ${viaje === 'idavuelta' ? 'ida-vuelta' : ''}`}>
             {viaje === 'idavuelta' ? '⇄' : '✈'}

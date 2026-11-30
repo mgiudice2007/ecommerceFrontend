@@ -11,7 +11,6 @@ import Cargando from '../components/comunes/Cargando'
 import Etiqueta from '../components/comunes/Etiqueta'
 import Mensaje from '../components/comunes/Mensaje'
 
-// Renglon de abajo del pasaporte (la "zona legible por maquina"), armado con los datos del usuario
 const lineaPasaporte = (usuario) =>
   `P<ARG${usuario.apellido ?? ''}<<${usuario.nombre ?? usuario.username}`
     .toUpperCase()
@@ -31,14 +30,12 @@ function Perfil() {
   const { aeropuertos } = useSelector((state) => state.catalogo)
   const esComprador = perfil?.rol === 'COMPRADOR'
 
-  // Las compras se piden para armar los sellos de viaje del pasaporte (solo compradores)
+  // Las compras hacen falta para los sellos del pasaporte
   useEffect(() => {
     if (esComprador && !ordenes) {
       dispatch(fetchOrdenes())
     }
   }, [esComprador, ordenes, dispatch])
-
-  // El perfil lo pide App al iniciar sesión: acá solo se lee del store
 
   if (!perfil) {
     return (

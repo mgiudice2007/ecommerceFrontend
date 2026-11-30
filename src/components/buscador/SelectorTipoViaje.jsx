@@ -5,7 +5,6 @@ const OPCIONES = [
   { valor: 'ida', texto: 'Solo ida' },
 ]
 
-// Interruptor de dos opciones: una pastilla blanca con un avioncito se desliza hasta la elegida
 function SelectorTipoViaje({ viaje, onCambiar }) {
   return (
     <div className={`buscador-viaje ${viaje === 'ida' ? 'en-segunda' : ''}`} role="radiogroup" aria-label="Tipo de viaje">

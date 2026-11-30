@@ -1,7 +1,6 @@
 import { duracion, fechaLarga, hora } from '../../utils/formato'
 import './ResultadoEmbarque.css'
 
-// Lo que muestra el semaforo segun el estado del pase
 const ESTADOS = {
   VALIDO: { clase: 'valido', icono: '✓', texto: 'Puede embarcar' },
   OK: { clase: 'ok', icono: '✓', texto: 'Embarque OK' },
@@ -9,9 +8,7 @@ const ESTADOS = {
   ANULADO: { clase: 'anulado', icono: '✕', texto: 'Pase anulado' },
 }
 
-// El pase que se encontró: sus datos, si es válido y el botón para marcarlo como embarcado
 function ResultadoEmbarque({ pase, embarcando, recienEmbarcado, onEmbarcar }) {
-  // Si se acaba de embarcar en esta pantalla, se muestra en verde "Embarque OK"
   const estado = ESTADOS[recienEmbarcado && pase.estado === 'EMBARCADO' ? 'OK' : pase.estado]
 
   return (

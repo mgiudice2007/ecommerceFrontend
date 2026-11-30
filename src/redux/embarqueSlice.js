@@ -39,7 +39,6 @@ const embarqueSlice = createSlice({
         state.loading = true
         state.error = null
       })
-      // El backend devuelve el pase ya embarcado: reemplaza al que se estaba mostrando, sin volver a pedirlo
       .addCase(embarcarPasajero.fulfilled, (state, action) => {
         state.loading = false
         state.pase = action.payload

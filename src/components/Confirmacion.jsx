@@ -1,7 +1,6 @@
 import './Confirmacion.css'
 
-// Pregunta de confirmación dibujada con React (no es el confirm del navegador). Solo para acciones que no se pueden deshacer.
-// Escape cancela: el foco arranca en el botón seguro ("No, volver"), así que el teclado ya está dentro del cuadro.
+// Confirmación propia (no la del navegador), solo para lo que no se puede deshacer
 function Confirmacion({ titulo, mensaje, detalle, textoConfirmar = 'Confirmar', peligro = false, onConfirmar, onCancelar }) {
   return (
     <div className="confirmacion-fondo" onClick={onCancelar}>

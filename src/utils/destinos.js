@@ -23,15 +23,13 @@ export const argentinaDe = (vuelos) => unoPorDestino(vuelos.filter((v) => v.cate
 export const mundoDe = (vuelos, region) =>
   unoPorDestino(vuelos.filter((v) => v.categoriaNombre === region)).slice(0, 8)
 
-// Los vuelos cuya portada hay que pedir: los que se muestran en la pagina de inicio.
 export const destinosMostrados = (vuelos) => [
   ...ofertasDe(vuelos),
   ...argentinaDe(vuelos),
   ...REGIONES.flatMap((r) => mundoDe(vuelos, r.categoria)),
 ]
 
-// En el sello de las tarjetas de destino entran hasta 9 letras.
-// Las ciudades con nombre largo usan la forma corta de siempre.
+// En el sello entran hasta 9 letras
 const LARGO_SELLO = 9
 const NOMBRES_CORTOS = {
   'Buenos Aires': 'Bs As',
@@ -44,8 +42,6 @@ const NOMBRES_CORTOS = {
   'Nueva York': 'NY',
 }
 
-// Nombre para el sello: el corto si lo tiene; si no, el nombre si entra; si no, su
-// ultima palabra si entra; y si tampoco, las primeras letras (sin puntos suspensivos)
 export const nombreParaSello = (ciudad = '') => {
   if (NOMBRES_CORTOS[ciudad]) return NOMBRES_CORTOS[ciudad]
   if (ciudad.length <= LARGO_SELLO) return ciudad

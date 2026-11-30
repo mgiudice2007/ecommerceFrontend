@@ -4,7 +4,6 @@ import Campo from '../comunes/Campo'
 import VistaTarjeta from './VistaTarjeta'
 
 function FormTarjeta({ tarjeta, errores, credito, cuotas, total, onCambiar, onRellenar }) {
-  // Mientras se escribe el codigo de seguridad la tarjeta de muestra se da vuelta
   const [mirandoDorso, setMirandoDorso] = useState(false)
 
   return (
@@ -84,7 +83,6 @@ function FormTarjeta({ tarjeta, errores, credito, cuotas, total, onCambiar, onRe
       {credito && (
         <Campo id="cuotas" etiqueta="Cuotas">
           <select id="cuotas" name="cuotas" value={tarjeta.cuotas} onChange={onCambiar}>
-            {/* Con montos chicos no se ofrecen cuotas de menos de $ 1 */}
             {cuotas.filter((cantidad) => cantidad === 1 || total / cantidad >= 1).map((cantidad) => (
               <option key={cantidad} value={cantidad}>
                 {cantidad === 1

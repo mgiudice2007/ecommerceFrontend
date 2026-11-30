@@ -52,23 +52,19 @@ function GestionVuelo() {
     (state) => state.vuelos,
   )
 
-  // El store guarda el último vuelo, fotos y descuentos que se pidieron: solo sirven si son de este vuelo
   const vuelo = vueloActual?.id === vueloId ? vueloActual : null
   const fotos = fotosVuelo.vueloId === vueloId ? fotosVuelo.lista : []
   const descuentos = descuentosVuelo.vueloId === vueloId ? descuentosVuelo.lista : []
 
   const [pestania, setPestania] = useState(location.state?.recienCreado ? 'clases' : 'datos')
-  // Avisos de los formularios (por ejemplo, fechas sin completar): lo que responde el backend sale de `error`
   const [aviso, setAviso] = useState(null)
-  // Si se mandaron los datos del vuelo desde acá: así no se confunde con el vuelo recién creado en el otro formulario
   const [datosEnviados, setDatosEnviados] = useState(false)
 
   useEffect(() => {
     dispatch(reiniciarGuardado())
   }, [dispatch])
 
-  // Vuelo, fotos y descuentos se piden solo si lo guardado en el store es de otro vuelo. Los cambios de esta
-  // pantalla (clases, descuentos, fotos) actualizan el store con la respuesta del back, sin volver a pedirlos
+  // Solo se piden si lo que hay en el store es de otro vuelo
   const idVueloActual = vueloActual?.id
   useEffect(() => {
     if (idVueloActual !== vueloId) {
@@ -99,7 +95,6 @@ function GestionVuelo() {
     dispatch(accion)
   }
 
-  // Cuando el back confirma que se guardaron los datos del vuelo, se vuelve al panel (el aviso lo pone el slice de avisos)
   if (datosEnviados && vueloGuardado) {
     return <Navigate to="/panel" />
   }

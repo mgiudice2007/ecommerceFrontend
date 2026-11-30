@@ -26,7 +26,6 @@ function FormDatosVuelo({ vuelo, aeropuertos, categorias, guardando, onGuardar }
     { clave: 'descripcion', nombre: 'Descripción', mostrar: (v) => (v ? `"${v}"` : '(vacía)') },
   ]
 
-  // El resumen de lo que se modificó se ve en la misma tarjeta, sin pedir confirmación aparte
   const cambios = CAMPOS.filter((c) => String(formData[c.clave]) !== String(original[c.clave])).map(
     (c) => `${c.nombre}: ${c.mostrar(original[c.clave])} → ${c.mostrar(formData[c.clave])}`,
   )

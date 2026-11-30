@@ -9,13 +9,11 @@ import './TableroPartidas.css'
 const FILAS = 5
 const SEGUNDOS_POR_PAGINA = 8
 
-// Puerta de embarque de adorno, pero fija para cada vuelo (sale del id)
 const puertaDe = (vuelo) => `${'ABC'[vuelo.id % 3]}${(vuelo.id % 12) + 1}`
 
 const relojAhora = () => hora(new Date())
 
-// Cartel de partidas como el de los aeropuertos: muestra los proximos vuelos de a 5 y
-// cada 8 segundos pasa a los siguientes. La hora y el destino giran letra por letra.
+// Muestra los vuelos de a 5 y cada 8 segundos pasa a los siguientes
 function TableroPartidas({ vuelos }) {
   const partidas = [...vuelos].sort((a, b) => a.fechaSalida.localeCompare(b.fechaSalida)).slice(0, FILAS * 3)
   const paginas = Math.max(1, Math.ceil(partidas.length / FILAS))

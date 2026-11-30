@@ -1,9 +1,7 @@
 import PaseEmbarque from './PaseEmbarque'
 import './PaseEmbarque.css'
 
-// Un pase por persona y por vuelo. Las compras viejas (de antes de pedir los datos de los pasajeros) no tienen pases.
-// Con imprimir (pantalla de compra exitosa) los pases salen de a uno de la ranura de una
-// maquina de check-in, como si se estuvieran imprimiendo.
+// Las compras de antes de pedir los datos de los pasajeros no tienen pases
 function PasesEmbarque({ items, anulados, imprimir = false }) {
   const pases = items.flatMap((item) => (item.pasajes ?? []).map((pasaje) => ({ item, pasaje })))
   if (pases.length === 0) return null

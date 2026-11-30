@@ -24,7 +24,6 @@
   --zona: #b8862b;
 }
 
-/* Cinta de arriba con la zona de embarque, del color de cada clase */
 .opcion-clase-zona {
   display: flex;
   justify-content: space-between;

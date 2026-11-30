@@ -33,7 +33,6 @@ function DetalleVuelo() {
   const { vueloActual, fotosVuelo, mapaAsientos, errorMapa, error } = useSelector((state) => state.vuelos)
   const { carrito, pasajesAgregados, guardando: agregando, error: errorAlAgregar } = useSelector((state) => state.carrito)
 
-  // El store guarda el último vuelo que se pidió: solo sirve si es el de esta página
   const vuelo = vueloActual?.id === Number(id) ? vueloActual : null
   const fotos = fotosVuelo.vueloId === Number(id) ? fotosVuelo.lista : []
 
@@ -41,16 +40,15 @@ function DetalleVuelo() {
   const [pasajeros, setPasajeros] = useState(leerPasajeros(searchParams))
   const [claseInicial] = useState(searchParams.get('clase'))
   const [asientos, setAsientos] = useState(searchParams.get('asientos') ? searchParams.get('asientos').split(',') : [])
-  // Si después de agregar hay que seguir con el vuelo de vuelta
   const [seguirConVuelta, setSeguirConVuelta] = useState(false)
 
-  // El vuelo se pide cada vez que se abre: otros compradores pueden haber ocupado lugares
+  // El vuelo se pide siempre: otros pueden haber ocupado asientos
   useEffect(() => {
     dispatch(reiniciarAgregado())
     dispatch(fetchVuelo(id))
   }, [id, dispatch])
 
-  // Las fotos no cambian mientras se compra: se piden solo si las del store son de otro vuelo
+  // Las fotos, solo si las del store son de otro vuelo
   const fotosDeId = fotosVuelo.vueloId
   useEffect(() => {
     if (fotosDeId !== Number(id)) {
@@ -58,7 +56,6 @@ function DetalleVuelo() {
     }
   }, [fotosDeId, id, dispatch])
 
-  // La clase elegida es la que tocó el usuario; si no tocó ninguna, la de la URL o la primera con lugar
   const disponibilidades = vuelo?.disponibilidades ?? []
   const claseDeLaUrl = disponibilidades.find((d) => String(d.id) === claseInicial && d.hayStock)
   const elegida =
@@ -72,7 +69,6 @@ function DetalleVuelo() {
     }
   }, [elegidaId, dispatch])
 
-  // Cuando el back confirma los pasajes de la ida, se sigue a la búsqueda de la vuelta (el aviso lo pone el slice de avisos)
   if (pasajesAgregados && seguirConVuelta) {
     return <Navigate to={urlParaElegirVuelta(searchParams, pasajeros)} />
   }
@@ -92,7 +88,7 @@ function DetalleVuelo() {
 
   const sinVenta = motivoSinVenta(vuelo)
   const mapaDeLaClase = elegida && mapaAsientos.disponibilidadId === elegida.id
-  // Los asientos que ya están en el carrito para esta clase se ven ocupados: no se pueden elegir dos veces
+  // Los asientos que ya están en el carrito se ven ocupados
   const enElCarrito = (carrito?.items ?? []).filter((item) => item.disponibilidadId === elegida?.id).flatMap((item) => item.asientos)
   const mapa = mapaDeLaClase ? { ...mapaAsientos.datos, ocupados: [...mapaAsientos.datos.ocupados, ...enElCarrito] } : null
   const faltanAsientos = pasajeros.adultos + pasajeros.ninos - asientos.length
@@ -124,7 +120,6 @@ function DetalleVuelo() {
     }
 
     setSeguirConVuelta(irAVuelta)
-    // El texto del aviso viaja con la acción: el slice de avisos lo muestra cuando el back confirma
     const aviso = irAVuelta
       ? 'Tu vuelo de ida ya está en el carrito. Ahora elegí el vuelo de vuelta.'
       : `Agregaste ${textoPasajeros(pasajeros)} en ${elegida.claseNombre} al carrito (asientos ${asientos.join(', ')}).`
@@ -177,7 +172,6 @@ function DetalleVuelo() {
           <PanelCompra motivoSinVenta={sinVenta} hayClase={elegida !== null}>
             <ResumenSeleccion clase={elegida} pasajeros={pasajeros} onCambiarPasajeros={cambiarPasajeros} />
 
-            {/* El aviso de que se agregó sale flotante; el error queda acá, a la vista hasta que se corrija */}
             {errorAlAgregar && <Mensaje>{errorAlAgregar}</Mensaje>}
 
             <AccionesCompra

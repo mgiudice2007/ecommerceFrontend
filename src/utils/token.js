@@ -1,4 +1,4 @@
-// Datos de la sesión que viajan dentro del JWT. Devuelve null si el token no existe, está mal formado o ya venció
+// Devuelve null si no hay token o ya venció
 export const leerToken = (token) => {
   if (!token) return null
   try {

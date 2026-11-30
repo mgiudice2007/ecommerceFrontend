@@ -1,13 +1,10 @@
 import { fechaCorta } from '../../utils/formato'
 import './SellosViaje.css'
 
-// Formas y colores de los sellos: van rotando para que cada uno se vea distinto
 const FORMAS = ['redondo', 'rectangular', 'ovalado']
 const COLORES = ['naranja', 'azul', 'verde', 'bordo', 'violeta']
-// Giro de cada sello entre -14 y 14 grados, fijo para cada posicion
 const giroDe = (i) => ((i * 37) % 29) - 14
 
-// Pagina del pasaporte con un sello por cada destino de las compras confirmadas
 function SellosViaje({ sellos }) {
   return (
     <section className="tarjeta sellos-viaje">

@@ -10,10 +10,7 @@ for (let m = 0; m < 60; m += 5) MINUTOS.push(dosDigitos(m))
 
 const aTexto = (fecha) => (fecha ? `${fecha.slice(8, 10)}/${fecha.slice(5, 7)}/${fecha.slice(0, 4)}` : '')
 
-// Arma dd/mm/aaaa mientras se escribe: el usuario pone solo los números y el campo agrega las barras.
-// Si alguien igual escribe la barra después de un solo número (1/5/...), se completa con un 0 (01/05/...).
-// Al borrar no se agregan barras (así la barra no "vuelve" cuando se borra hacia atrás), pero la que
-// ya estaba al final se respeta: cada tecla borra un solo carácter.
+// Agrega las barras de dd/mm/aaaa mientras se escribe
 const conBarras = (texto, escribiendo) => {
   const agregando = escribiendo || texto.endsWith('/')
   const partes = texto.split('/')

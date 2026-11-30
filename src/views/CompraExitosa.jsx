@@ -16,12 +16,11 @@ function CompraExitosa() {
 
   const orden = ordenActual?.id === Number(id) ? ordenActual : null
 
-  // Ya se llegó a la compra exitosa: la marca del pago se borra para que volver al checkout no redirija acá
   useEffect(() => {
     dispatch(reiniciarConfirmada())
   }, [dispatch])
 
-  // Al llegar desde el pago la orden ya está en el store; al recargar la página hay que pedirla
+  // Con F5 la orden no está en el store y hay que pedirla
   useEffect(() => {
     if (!orden) {
       dispatch(fetchOrden(id))

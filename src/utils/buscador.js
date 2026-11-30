@@ -23,10 +23,9 @@ export const buscarAeropuerto = (lista, texto) =>
       a.codigoIata.toLowerCase() === texto.trim().toLowerCase(),
   )
 
-// Origenes posibles: solo Aeroparque y Ezeiza.
 export const origenesDe = (aeropuertos) => aeropuertos.filter((a) => ORIGENES.includes(a.codigoIata))
 
-// Destinos posibles segun el origen elegido: Aeroparque vuela a Argentina y Ezeiza al exterior.
+// Aeroparque vuela a Argentina y Ezeiza al exterior
 export const destinosDe = (aeropuertos, origen) =>
   aeropuertos.filter((a) => {
     if (ORIGENES.includes(a.codigoIata)) return false
@@ -35,7 +34,6 @@ export const destinosDe = (aeropuertos, origen) =>
     return true
   })
 
-// Aeropuertos que coinciden con lo que el usuario va escribiendo.
 export const sugerenciasDe = (lista, texto, codigoElegido) => {
   const escrito = normalizar(texto.trim())
   const elegido = lista.find((a) => a.codigoIata === codigoElegido)
@@ -48,7 +46,6 @@ export const sugerenciasDe = (lista, texto, codigoElegido) => {
   )
 }
 
-// Mensaje de lo que falta o esta mal en la busqueda ('' si se puede buscar).
 export const problemaEnBusqueda = ({ viaje, filtros, textoOrigen, textoDestino }) => {
   if (textoOrigen && !filtros.origen) return 'Elegí un origen de la lista: Aeroparque (AEP) o Ezeiza (EZE).'
   if (textoDestino && !filtros.destino) return 'Elegí un destino de la lista.'
@@ -77,8 +74,6 @@ export const urlDeBusqueda = (viaje, filtros, pasajeros) => {
   return `/vuelos?${params.toString()}`
 }
 
-// Fecha del buscador partida como en un pasaje: el dia grande y abajo el mes y el dia de
-// la semana ('2026-07-10' -> { dia: '10', detalle: 'jul · vie' }). Vacio si no hay fecha.
 export const partesDeFecha = (fecha) => {
   if (!fecha) return null
   const dia = new Date(`${fecha}T12:00:00`)
