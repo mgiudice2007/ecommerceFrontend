@@ -105,6 +105,24 @@
   animation: aviso-tiempo linear forwards;
 }
 
+/* Aviso de error: mismo cartel del aeropuerto, con borde, icono y barra en rojo */
+.aviso-error {
+  box-shadow: inset 4px 0 0 var(--rojo), var(--sombra-fuerte);
+}
+
+.aviso-error .aviso-icono {
+  background: rgba(208, 52, 44, 0.2);
+  color: #ff8a80;
+}
+
+.aviso-error .aviso-texto small {
+  color: #ff8a80;
+}
+
+.aviso-error .aviso-tiempo {
+  background: var(--rojo);
+}
+
 @keyframes aviso-tiempo {
   to {
     transform: scaleX(0);

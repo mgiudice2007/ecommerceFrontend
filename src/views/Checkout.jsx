@@ -11,7 +11,7 @@ import DetallePago from '../components/pago/DetallePago'
 import PasosCompra from '../components/pago/PasosCompra'
 import SelectorMedioPago from '../components/pago/SelectorMedioPago'
 import PasoPasajeros from '../components/pasajeros/PasoPasajeros'
-import { confirmarCompra, reiniciarConfirmada } from '../redux/ordenesSlice'
+import { confirmarCompra, editarPasajeros, reiniciarConfirmada, validarPasajeros } from '../redux/ordenesSlice'
 import { calcularMillas, vuelosSinAdulto } from '../utils/carrito'
 import { armarPersonas, pedidoDePasajeros, validarPersonas } from '../utils/datosPasajeros'
 import {
@@ -29,14 +29,21 @@ import './Checkout.css'
 function Checkout() {
   const dispatch = useDispatch()
   const { carrito, error: errorCarrito } = useSelector((state) => state.carrito)
-  const { ordenConfirmada, guardando: pagando, error: errorDelPago } = useSelector((state) => state.ordenes)
+  const {
+    ordenConfirmada,
+    pasajerosValidados,
+    documentoRechazado,
+    guardando: pagando,
+    error: errorDelPago,
+  } = useSelector((state) => state.ordenes)
   const [error, setError] = useState('')
   const [medio, setMedio] = useState('TARJETA_CREDITO')
   const [tarjeta, setTarjeta] = useState(TARJETA_INICIAL)
   const [intento, setIntento] = useState(false)
   const [usarMillas, setUsarMillas] = useState(false)
   const [millasElegidas, setMillasElegidas] = useState('')
-  const [paso, setPaso] = useState('pasajeros')
+  // Se pasa al pago recién cuando el back aprueba los pasajeros
+  const paso = pasajerosValidados ? 'pago' : 'pasajeros'
   // Lo que se fue escribiendo de cada persona, por clave: el resto de sus datos sale del carrito
   const [cambios, setCambios] = useState({})
   const [intentoPasajeros, setIntentoPasajeros] = useState(false)
@@ -80,6 +87,18 @@ function Checkout() {
 
   const personas = armarPersonas(carrito.items).map((persona) => ({ ...persona, ...cambios[persona.clave] }))
   const erroresPasajeros = validarPersonas(personas, carrito.items)
+  // Si el back rechazó un documento porque esa persona ya viaja en el vuelo, el campo queda en rojo hasta que se cambie
+  const rechazada = personas.find(
+    (persona) =>
+      persona.tipoDocumento === documentoRechazado?.tipoDocumento &&
+      persona.documento.trim() === documentoRechazado.documento,
+  )
+  if (rechazada) {
+    erroresPasajeros[rechazada.clave] = {
+      ...erroresPasajeros[rechazada.clave],
+      documento: 'Esta persona ya tiene un pasaje en este vuelo. Cambiá el documento o sacá este pasaje del carrito.',
+    }
+  }
 
   // Al corregir un dato se saca el aviso de arriba; los errores de cada campo se siguen viendo abajo
   const cambiarPersona = (clave, campo, valor) => {
@@ -87,6 +106,7 @@ function Checkout() {
     setError('')
   }
 
+  // Los datos se revisan acá y después en el back (por ejemplo, que la persona no tenga ya un pasaje en ese vuelo)
   const continuar = () => {
     setIntentoPasajeros(true)
     if (Object.keys(erroresPasajeros).length > 0) {
@@ -94,7 +114,7 @@ function Checkout() {
       return
     }
     setError('')
-    setPaso('pago')
+    dispatch(validarPasajeros(pedidoDePasajeros(personas, carrito.items)))
   }
 
   const elegirUsarMillas = (usar) => {
@@ -149,7 +169,7 @@ function Checkout() {
             />
           ) : (
             <section className="tarjeta checkout-medios">
-              <button type="button" className="checkout-editar-pasajeros" onClick={() => setPaso('pasajeros')}>
+              <button type="button" className="checkout-editar-pasajeros" onClick={() => dispatch(editarPasajeros())}>
                 ← Editar datos de los pasajeros
               </button>
               {millasCubrenTodo ? (
@@ -201,7 +221,7 @@ function Checkout() {
             procesando={pagando}
             bloqueado={sinAdulto.length > 0 || calculo.problema !== ''}
             textoBoton={paso === 'pasajeros' ? 'Continuar al pago' : 'Pagar'}
-            textoProcesando="Procesando pago…"
+            textoProcesando={paso === 'pasajeros' ? 'Revisando pasajeros…' : 'Procesando pago…'}
             enlace={{ to: '/carrito', texto: 'Volver al carrito' }}
             onConfirmar={paso === 'pasajeros' ? continuar : pagar}
           />
